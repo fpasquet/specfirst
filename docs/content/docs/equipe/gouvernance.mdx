@@ -73,16 +73,17 @@ flowchart LR
   end
   subgraph I["Implémentations"]
     direction TB
-    I1["developpeur<br/>tests puis code"]
-    I2["developpeur-docs<br/>facultatif"]
-    I1 --> I2
+    I0["developpeur-acceptation<br/>tests figés, avant le code"]
+    I1["developpeur<br/>code qui les fait passer"]
+    I0 --> I1
   end
   subgraph V["Vérifications, en parallèle"]
     direction TB
-    V1["relecteur-specs"]
-    V2["testeur"]
-    V3["relecteur-securite"]
-    V1 ~~~ V2 ~~~ V3
+    V1["relecteur-specs<br/>règles et périmètre"]
+    V2["relecteur-decisions"]
+    V3["relecteur-donnees<br/>selon le diff"]
+    V4["testeur"]
+    V1 ~~~ V2 ~~~ V3 ~~~ V4
   end
   C["Corrections<br/>manuelles, ou 1 à 2 tours"]
   F["Fin<br/>PR en brouillon<br/>ou prête pour revue"]
@@ -91,13 +92,16 @@ flowchart LR
 ```
 
 - **Un workflow par type de ticket** qui en a besoin, choisi par l'étiquette du ticket (`bug`, `sécurité`) ; un seul est « par défaut ». Un seul workflow suffit pour commencer.
-- **Un rôle par étape**, dans `docs/agents/` : ce qu'il reçoit, ses droits, sa méthode, ce qu'il rend. Tous sont en lecture seule sauf le développeur, et chacun démarre dans un contexte neuf : un sous-agent si l'agent en lance, sinon une nouvelle session. Pour Claude Code, `.claude/agents/<rôle>.md` est un lien vers le rôle.
+- **Un rôle par étape**, dans `docs/agents/` : ce qu'il reçoit, ses droits, sa méthode, ce qu'il rend. Tous sont en lecture seule sauf les développeurs, et chacun démarre dans un contexte neuf : un sous-agent si l'agent en lance, sinon une nouvelle session. Pour Claude Code, `.claude/agents/<rôle>.md` est un lien vers le rôle.
+- **Les tests d'acceptation avant le code** : `developpeur-acceptation` écrit un test par critère du ticket à partir de son seul texte, vérifie qu'il échoue, et le commite figé (ligne de fin `Acceptance-Tests: frozen`). Le développeur n'y touche plus, et `verify.mjs` du skill `tickets` relève tout changement : ce que le ticket promet ne se réécrit pas pour faire passer le code.
+- **Chaque relecteur a son angle** : les specs et le périmètre du ticket (tout ce qu'il demande, rien d'autre), les décisions acceptées, les données, la sécurité. Peu de remarques justes plutôt que beaucoup de vagues, chacune avec sa ligne du diff ; « aucune remarque » est une réponse valable.
+- **Une vérification peut dépendre du diff** : la section « ## Quand » d'un rôle liste les chemins qui le déclenchent (`migrations/`, `*.sql`), et `workflows.mjs --diff` dit lesquelles passer.
 - **Les vérifications classent** leurs remarques « À corriger » ou « À discuter », et la recette donne à chaque critère Validé, Non validé ou Non vérifiable, avec sa preuve. Seul ce qui est à corriger repart au développeur, une ou deux fois au plus ; le reste attend une personne.
 - **La PR reste en brouillon** tant qu'il reste quelque chose à corriger, et dit ce qui reste pour une personne. Aucun agent n'approuve ni ne fusionne.
 
 ```text
 $ node <skill>/scripts/workflows.mjs --labels bug
-Workflow for labels bug: Bug (label "bug"), docs/workflows.md:19
+Workflow for labels bug: Bug (label "bug"), docs/workflows.md:21
   1. Analyses (one after the other, each gets the notes before it):
      - analyste · reproduire le bug et donner le test qui échoue, sans le corriger → docs/agents/analyste.md
   2. Implémentations (one after the other, on the same branch):
@@ -108,7 +112,21 @@ Workflow for labels bug: Bug (label "bug"), docs/workflows.md:19
   5. Fin: draft pull request
 ```
 
-`workflows.mjs --strict` refuse un workflow mal formé : un rôle hors de son temps ou sans fichier, plus de deux tours de corrections, pas exactement un workflow par défaut, une étiquette qui mène à deux workflows. L'audit mensuel le lance aussi.
+Sur la branche d'un ticket, `--diff` dit en plus quelles vérifications son diff déclenche :
+
+```text
+$ node <skill>/scripts/workflows.mjs --labels "" --diff
+Workflow for a ticket without label: Standard (default workflow), docs/workflows.md:12
+Diff since origin/main (1988f6e): 2 file(s).
+  …
+  2. Vérifications (together, once the implementations are pushed and their tests pass):
+     - relecteur-specs → docs/agents/relecteur-specs.md
+     - relecteur-decisions → docs/agents/relecteur-decisions.md
+     - relecteur-donnees → docs/agents/relecteur-donnees.md (run it: the diff touches db/migrations/004_motif.sql)
+     - testeur → docs/agents/testeur.md
+```
+
+`workflows.mjs --strict` refuse un workflow mal formé : un rôle hors de son temps ou sans fichier, plus de deux tours de corrections, pas exactement un workflow par défaut, une étiquette qui mène à deux workflows, une section « ## Quand » sans chemin ou sur un rôle qui n'est pas une vérification. L'audit mensuel le lance aussi.
 
 ## Les apprentissages
 

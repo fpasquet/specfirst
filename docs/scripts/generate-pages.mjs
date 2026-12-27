@@ -2,7 +2,7 @@
 /**
  * Génère les pages de la documentation tirées des fichiers du dépôt, qui restent leur seule source :
  *
- *   content/docs/skills/<skill>.md        README.md du skill, avec la version et la description de son SKILL.md
+ *   content/docs/skills/<skill>.md        README.md du skill, avec la version et la description de son SKILL.md (frontmatter)
  *   content/docs/reference/format-projet.md  tables des schémas de schemas/ (format des projets)
  *   content/docs/reference/sources-mdx.md  format des sources MDX : en-tête de mdx.mjs, schéma du frontmatter,
  *                                          fichiers et état E2 de l'exemple Orbe
@@ -91,11 +91,14 @@ function skillPage(name) {
     const resolved = new URL(path, `${REPO}/skills/${name}/`).href;
     return `](${resolved}${anchor && `#${anchor}`})`;
   });
-  const header = `**Version ${meta.version}** · [SKILL.md](${REPO}/skills/${name}/SKILL.md) · [Journal des versions](${REPO}/skills/${name}/CHANGELOG.md)\n\n`;
+  // La version, le SKILL.md et le journal s'affichent dans l'en-tête de la page (components/skill-header.tsx)
   return (
-    frontmatter({ title: name, description: meta.description.split(' Utiliser dès que')[0], source: `skills/${name}/README.md` }) +
-    header +
-    escapeText(body)
+    frontmatter({
+      title: name,
+      description: meta.description.split(' Utiliser dès que')[0],
+      source: `skills/${name}/README.md`,
+      version: meta.version,
+    }) + escapeText(body)
   );
 }
 

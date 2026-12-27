@@ -9,8 +9,8 @@ import { z } from 'zod';
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    // source : fichier du dépôt dont la page est tirée (pages générées par scripts/generate-pages.mjs)
-    schema: pageSchema.extend({ source: z.string().optional() }),
+    // source : fichier du dépôt dont la page est tirée, version : celle d'un skill (pages générées par scripts/generate-pages.mjs)
+    schema: pageSchema.extend({ source: z.string().optional(), version: z.string().optional() }),
     // Options par défaut, sauf les blocs de code dans un langage inconnu de Shiki (gitignore…) : du texte brut,
     // plutôt qu'un build qui échoue sur un README de skill
     mdxOptions: applyMdxPreset({

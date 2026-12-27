@@ -19,14 +19,14 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "3.5.0"
+  version: "3.6.0"
 ---
 
 # Tickets
 
 Ce skill prend en charge les gestes répétés autour des tickets, dans l'outil de suivi de l'équipe, quel qu'il soit : créer un ticket au bon format, envoyer ceux que donnent les specs, prendre un ticket, le livrer, trier ceux qui arrivent. **Les conventions viennent de l'outil et du dépôt, jamais du skill** : modèles, types, champs, étiquettes, statuts, noms de branche, contrôles et règles de PR se lisent dans l'outil et le dépôt, ou dans la mémoire du projet. Le skill n'impose rien que l'équipe n'ait pas déclaré.
 
-Échanges, corps des tickets et descriptions de PR dans la langue de l'équipe (celle de ses modèles et de ses tickets) ; titres, branches et commits selon ses conventions.
+Échanges, corps des tickets et descriptions de PR dans la langue de l'équipe (celle de ses modèles et de ses tickets) ; titres, branches et commits selon ses conventions ; un commit écrit par un agent porte la marque que la constitution prévoit (ligne de fin), s'il y en a une.
 
 ## Économiser le contexte
 
@@ -191,7 +191,7 @@ Après la revue d'une personne, quand ses remarques ont donné lieu à des corre
 
 1. **Lire les remarques** de la revue et ne garder que celles qui ont changé le code.
 2. **Chercher pour chacune pourquoi la préparation ou la vérification ne l'a pas vue** : règle des specs ambiguë ou absente, apprentissage non lu ou inexistant, contrôle qui aurait pu la voir, règle de la constitution ignorée ou manquante. Vérifier chaque cause sur sa source.
-3. **Proposer**, en un tableau (remarque, cause, proposition) : un apprentissage (`learnings.mjs --new`, skill `governance`), une règle si l'apprentissage existait déjà (`--repeat`), un contrôle automatique de préférence à une règle écrite, ou une précision des specs. Ne rien appliquer : la personne choisit, et chaque changement passe par sa propre PR.
+3. **Proposer**, en un tableau (remarque, cause, proposition), trois propositions au plus, chacune appuyée sur un fait de la PR (commentaire, ligne du diff, commit) : un apprentissage (`learnings.mjs --new`, skill `governance`), une règle si l'apprentissage existait déjà (`--repeat`), un contrôle automatique de préférence à une règle écrite, ou une précision des specs. « Rien à proposer » est une réponse valable. Ne rien appliquer : la personne choisit, et chaque changement passe par sa propre PR.
 
 ## Trier les tickets
 

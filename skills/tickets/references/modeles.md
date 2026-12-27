@@ -2,7 +2,9 @@
 
 Structures à employer **seulement quand l'équipe n'a aucun modèle** pour ce type de ticket, ni dans l'outil ni dans le dépôt (`outils.md`). Un modèle de l'équipe, même succinct, passe toujours devant. Ne lire que la section du type.
 
-Les titres de section suivent la langue de l'équipe. Une section sans contenu se retire, sauf les critères d'acceptation. Ce qui n'est pas connu s'écrit « inconnu » : ni version, ni fréquence, ni cause inventées.
+Les titres de section suivent la langue de l'équipe. Une section sans contenu se retire, sauf les critères d'acceptation, le contrat d'API et le déploiement : « aucun » s'y écrit, il dit qu'on y a pensé. Ce qui n'est pas connu s'écrit « inconnu » : ni version, ni fréquence, ni cause inventées.
+
+Chaque critère d'acceptation dit comment il se vérifie, après « vérifié par » : un test, une commande, ou un contrôle à la main. Un critère sans moyen de vérification ne se recette pas : le préciser, ou le dire « à vérifier avec l'équipe ».
 
 ## Sommaire
 
@@ -37,8 +39,8 @@ Toujours ou parfois ; qui est touché ; contournement s'il y en a un.
 Erreurs, extraits de journaux, captures, nettoyés : ni secret, ni donnée personnelle.
 
 ## Critères d'acceptation
-- [ ] Les étapes ci-dessus donnent le résultat attendu.
-- [ ] Un test reproduit le cas et passe.
+- [ ] Les étapes ci-dessus donnent le résultat attendu · vérifié par : les étapes rejouées.
+- [ ] Un test reproduit le cas et passe · vérifié par : ce test.
 ```
 
 Un bug qui ne se reproduit pas le dit dans « Étapes pour reproduire », avec ce qui a été essayé. Une faille de sécurité n'est pas un bug ordinaire : section « Faille de sécurité » de `SKILL.md`.
@@ -57,6 +59,12 @@ Ce qui change, et ce qui ne change pas.
 ## Impact
 Parties du code, équipes ou utilisateurs touchés ; changement visible ou non ; migration de données.
 
+## Contrat d'API
+Aucun, ajout, dépréciation ou rupture ; pour une rupture, les consommateurs touchés et la façon de migrer.
+
+## Déploiement
+Variable, secret, migration de données, ordre de mise en production, ou « aucun ».
+
 ## Risques et retour arrière
 Ce qui peut casser, et comment revenir en arrière.
 
@@ -64,7 +72,7 @@ Ce qui peut casser, et comment revenir en arrière.
 Comment savoir que c'est fait sans régression : tests, contrôles, mesure avant et après.
 
 ## Critères d'acceptation
-- [ ] …
+- [ ] … · vérifié par : …
 ```
 
 Selon la nature de la tâche :
@@ -90,8 +98,14 @@ Ce que ce ticket ne fait pas.
 ## Maquettes ou specs
 Lien vers l'écran, s'il existe.
 
+## Contrat d'API
+Aucun, ajout, dépréciation ou rupture ; pour une rupture, les consommateurs touchés.
+
+## Déploiement
+Variable, secret, migration de données, ou « aucun ».
+
 ## Critères d'acceptation
-- [ ] …
+- [ ] … · vérifié par : …
 ```
 
 ## 4. Signalement de faille (privé)

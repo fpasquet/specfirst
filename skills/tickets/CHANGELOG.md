@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.6.0 · 27/12/2026
+
+- Cadrage complet : les modèles de repli de tâche technique et de fonctionnalité ont un contrat d'API (aucun, ajout, dépréciation, rupture) et un déploiement (variable, secret, migration, ou « aucun »), et chaque critère dit comment il se vérifie. La préparation en fait des questions quand la définition de prêt les demande. La rétro propose trois choses au plus, chacune appuyée sur un fait de la PR, et « rien à proposer » est une réponse valable. Un commit écrit par un agent porte la marque que prévoit la constitution.
+
 ## 3.5.0 · 27/12/2026
 
 - Tests d'acceptation figés : `verify.mjs` signale tout fichier qu'a écrit un commit marqué `Acceptance-Tests: frozen` (rôle `developpeur-acceptation` du skill `governance`), ou nommé par `--frozen <commit>`, et qui a changé ou disparu depuis. Prendre un ticket commence par ces tests quand le workflow le dit ; Finir ne lance que les vérifications que le diff déclenche (`workflows.mjs --diff`).

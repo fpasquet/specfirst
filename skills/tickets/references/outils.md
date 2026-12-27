@@ -1,6 +1,6 @@
 # Outils de suivi
 
-Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champs, les liens entre tickets, le corps et les pièces jointes, le lien entre un ticket et sa PR, et le canal privé d'une faille de sécurité (section « Faille de sécurité » de `SKILL.md`). Ne lire que la section de l'outil de l'équipe. Les noms de commandes et de champs changent d'une version à l'autre : en cas de doute, l'aide de la CLI (`--help`) ou les outils du connecteur font foi.
+Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champs, les liens entre tickets, le corps et les pièces jointes, le lien entre un ticket et sa PR, les remarques d'une revue (sur l'hébergeur du code, GitHub ou GitLab, quel que soit l'outil des tickets), et le canal privé d'une faille de sécurité (section « Faille de sécurité » de `SKILL.md`). Ne lire que la section de l'outil de l'équipe. Les noms de commandes et de champs changent d'une version à l'autre : en cas de doute, l'aide de la CLI (`--help`) ou les outils du connecteur font foi.
 
 ## Sommaire
 
@@ -48,6 +48,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
   - citer l'image par son adresse, si elle est servie publiquement : un site derrière une authentification ne s'affiche pas dans le ticket ;
   - laisser la personne glisser les fichiers dans le ticket : lui donner leur chemin, ticket par ticket.
 - **PR** : `gh pr create --draft`, corps tiré de `.github/pull_request_template.md`. `Fixes #<n>` ferme le ticket à la fusion ; `Refs #<n>` le cite seulement.
+- **Remarques d'une revue** : les fils sur les lignes, avec leur état (`isResolved`, `isOutdated`), par GraphQL : `gh api graphql -F n=<PR> -f o=<propriétaire> -f r=<dépôt> -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{isResolved isOutdated path line comments(first:20){nodes{databaseId author{login} body url}}}}}}}'`. Les commentaires généraux : `gh api repos/<propriétaire>/<dépôt>/issues/<PR>/comments`. Répondre dans un fil : `gh api repos/<propriétaire>/<dépôt>/pulls/<PR>/comments/<databaseId du premier commentaire>/replies -f body="…"` ; à un commentaire général, par un nouveau commentaire qui le cite.
 - **Fermer un doublon** : `gh issue close <n> --reason "not planned"`, avec un commentaire qui renvoie à l'autre ticket.
 - **Faille de sécurité** : une issue est lisible de tous ceux qui voient le dépôt, historique des modifications compris ; jamais d'issue pour une faille. Le canal privé est l'avis de sécurité (onglet Security), si le dépôt l'a activé :
   - signalement privé d'une vulnérabilité : `gh api -X POST repos/<propriétaire>/<dépôt>/security-advisories/reports` ;
@@ -64,6 +65,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Liens** : tickets liés (« relates to ») ; « blocks » et « is blocked by » selon l'offre de l'instance. Un parent : tâche (« task ») ou élément enfant du ticket selon l'offre, sinon ticket lié et « Parent : #<n> » en tête du corps.
 - **Pièces jointes** : oui, par le téléversement de fichiers dans le projet (API `uploads`). Il rend un lien Markdown, qui remplace le lien `images/…` du corps.
 - **PR** (merge request) : `glab mr create --draft`. Avec `Closes #<n>` dans la description, le ticket se ferme à la fusion.
+- **Remarques d'une revue** : les discussions de la merge request, avec leur état (`resolvable`, `resolved` sur chaque note) : `glab api projects/:id/merge_requests/<iid>/discussions` (`:id` désigne le projet du dépôt courant). Répondre dans une discussion : `glab api -X POST projects/:id/merge_requests/<iid>/discussions/<id de la discussion>/notes -f body="…"`.
 - **Faille de sécurité** : un ticket confidentiel (`glab issue create --confidential …`), lisible des seuls membres du projet qui ont un rôle suffisant, de son auteur et de ses assignés. Un ticket existant se rend confidentiel par `glab issue update <n> --confidential`.
 
 ## 3. Jira
@@ -129,6 +131,7 @@ Azure DevOps, YouTrack, ClickUp, Asana, Notion… La même grille s'applique :
 - les liens ;
 - le format du corps et les pièces jointes ;
 - le lien avec la PR ;
+- les remarques d'une revue : où les lire, comment répondre dans un fil ;
 - la visibilité d'un ticket (confidentiel, privé, réservé à un groupe), pour une faille de sécurité.
 
 Les lire une fois par le connecteur ou la documentation de l'outil, puis les noter dans la mémoire.

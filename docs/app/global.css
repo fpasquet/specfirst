@@ -2,6 +2,52 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+/* Couleurs de specfirst : un indigo pour la marque, sur des fonds légèrement bleutés. Elles remplacent
+   celles du thème neutre de Fumadocs, sur l'accueil comme dans la documentation. */
+@theme {
+  --color-fd-background: hsl(240, 33%, 98.5%);
+  --color-fd-foreground: hsl(245, 30%, 12%);
+  --color-fd-muted: hsl(240, 25%, 95%);
+  --color-fd-muted-foreground: hsl(242, 12%, 40%);
+  --color-fd-popover: hsl(0, 0%, 100%);
+  --color-fd-popover-foreground: hsl(245, 30%, 12%);
+  --color-fd-card: hsl(0, 0%, 100%);
+  --color-fd-card-foreground: hsl(245, 30%, 12%);
+  --color-fd-border: hsla(242, 30%, 72%, 0.4);
+  --color-fd-primary: hsl(244, 72%, 56%);
+  --color-fd-primary-foreground: hsl(0, 0%, 100%);
+  --color-fd-secondary: hsl(240, 30%, 95%);
+  --color-fd-secondary-foreground: hsl(245, 30%, 15%);
+  --color-fd-accent: hsla(244, 72%, 60%, 0.1);
+  --color-fd-accent-foreground: hsl(245, 45%, 22%);
+  --color-fd-ring: hsl(244, 72%, 56%);
+}
+
+.dark {
+  --color-fd-background: hsl(245, 25%, 6.5%);
+  --color-fd-foreground: hsl(240, 20%, 93%);
+  --color-fd-muted: hsl(245, 20%, 12%);
+  --color-fd-muted-foreground: hsl(242, 15%, 70%);
+  --color-fd-popover: hsl(245, 22%, 9%);
+  --color-fd-popover-foreground: hsl(240, 20%, 90%);
+  --color-fd-card: hsl(245, 22%, 9.5%);
+  --color-fd-card-foreground: hsl(240, 20%, 95%);
+  --color-fd-border: hsla(244, 30%, 62%, 0.18);
+  --color-fd-primary: hsl(244, 95%, 79%);
+  --color-fd-primary-foreground: hsl(245, 40%, 10%);
+  --color-fd-secondary: hsl(245, 20%, 14%);
+  --color-fd-secondary-foreground: hsl(240, 20%, 92%);
+  --color-fd-accent: hsla(244, 60%, 70%, 0.14);
+  --color-fd-accent-foreground: hsl(240, 30%, 92%);
+  --color-fd-ring: hsl(244, 95%, 79%);
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: hsl(245, 20%, 13%);
+  --color-fd-secondary: hsl(245, 20%, 15%);
+  --color-fd-muted-foreground: hsl(242, 15%, 72%);
+}
+
 html {
   scrollbar-gutter: stable;
 }
@@ -9,4 +55,33 @@ html {
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* Accueil : halo de couleurs et quadrillage discret derrière l'en-tête */
+.home-glow {
+  background:
+    radial-gradient(40rem 24rem at 15% 0%, hsla(244, 90%, 65%, 0.16), transparent 70%),
+    radial-gradient(32rem 22rem at 85% 10%, hsla(300, 85%, 65%, 0.12), transparent 70%),
+    radial-gradient(28rem 20rem at 55% 60%, hsla(190, 90%, 55%, 0.08), transparent 70%);
+}
+
+.home-grid {
+  background-image:
+    linear-gradient(to right, var(--color-fd-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-fd-border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-rise {
+    animation: home-rise 0.6s ease-out both;
+  }
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }

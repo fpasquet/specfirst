@@ -273,3 +273,33 @@ test('workflows : une vérification selon le diff (section « ## Quand » du rô
   assert.match(broken.output, /\(Standard\): developpeur has a "## Quand" section, so it depends on the diff: only a verification can/);
   assert.match(broken.output, /docs\/agents\/relecteur-donnees\.md:\d+: "## Quand" lists no path between backquotes/);
 });
+
+test('audit : les fichiers qui cadrent les agents ont un responsable (CODEOWNERS), sinon une note', (t) => {
+  const repo = repository(t);
+  withWorkflows(repo);
+  mkdirSync(join(repo, '.github', 'workflows'), { recursive: true });
+  writeFileSync(join(repo, '.github', 'workflows', 'ci.yml'), 'on: pull_request\n');
+  const audit = () => run(script('audit'), [repo, '--today', '15/12/2026']);
+
+  assert.match(audit().output, /^NOTE: no CODEOWNERS: the files that frame the agents \(AGENTS\.md, docs\/gouvernance\.md, docs\/workflows\.md, docs\/agents\/, …\) can change without a review by the team/m);
+
+  // Le gabarit tel quel : ses {{…}} sont à remplir
+  writeFileSync(join(repo, '.github', 'CODEOWNERS'), template('CODEOWNERS'));
+  const raw = run(script('audit'), [repo, '--today', '15/12/2026', '--strict']);
+  assert.equal(raw.code, 1, raw.output);
+  assert.match(raw.output, /- \.github\/CODEOWNERS: template placeholder\(s\) \{\{…\}\} left/);
+  assert.match(raw.output, /^Code owners: \.github\/CODEOWNERS, 6 of 6 part\(s\) that frame the agents owned\.$/m);
+
+  // Le dernier motif l'emporte : un motif sans responsable rend le fichier orphelin
+  writeFileSync(join(repo, '.github', 'CODEOWNERS'), '* @orbe/dev\n/docs/agents/ @orbe/tech\n/docs/workflows.md\n');
+  const partial = audit();
+  assert.equal(partial.code, 0, partial.output);
+  assert.match(partial.output, /^Code owners: \.github\/CODEOWNERS, 5 of 6 part\(s\) that frame the agents owned\.$/m);
+  assert.match(partial.output, /^NOTE: \.github\/CODEOWNERS gives no owner to what frames the agents: docs\/workflows\.md; a change there could merge without the team's review/m);
+
+  // Une section GitLab donne ses responsables à ses motifs
+  rmSync(join(repo, '.github', 'CODEOWNERS'));
+  mkdirSync(join(repo, '.gitlab'));
+  writeFileSync(join(repo, '.gitlab', 'CODEOWNERS'), '[Gouvernance] @orbe/tech\n/*.md\n/docs/\n/.github/\n/.gitlab/\n');
+  assert.match(audit().output, /^Code owners: \.gitlab\/CODEOWNERS, 6 of 6 part\(s\) that frame the agents owned\.$/m);
+});

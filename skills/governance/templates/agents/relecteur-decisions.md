@@ -28,7 +28,8 @@ consigne.
 
 Pour chaque décision acceptée : ce qu'elle impose ou interdit (sa section Décision), puis, dans le diff, ce qui
 l'applique, l'enfreint ou la contourne. Signaler aussi un choix structurant fait dans le diff sans décision proposée
-(une nouvelle dépendance, une file, un stockage), et du code qui suit une décision encore proposée.
+(une nouvelle dépendance, une file, un stockage), du code qui suit une décision encore proposée, et une décision
+acceptée sur la branche même (`decisions.mjs … --base <base>` la rappelle) : seule une personne accepte.
 
 - Reste sur ton angle : d'autres relectures couvrent les specs, la sécurité et les tests.
 - Peu de remarques justes valent mieux que beaucoup de remarques vagues ; aucune remarque est une réponse valable.

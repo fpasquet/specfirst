@@ -10,9 +10,9 @@ node <skill>/scripts/audit.mjs
 
 | Niveau | Ce qui est signalé |
 |---|---|
-| Problème | aucune constitution ; gabarit non rempli ou lien cassé dans un fichier de règles ; registre des apprentissages incohérent ; apprentissage cité mais inconnu ; workflow mal formé (`workflows.md`) |
+| Problème | aucune constitution ; gabarit non rempli ou lien cassé dans un fichier de règles ; registre des apprentissages incohérent ; apprentissage cité mais inconnu ; workflow mal formé (`workflows.md`) ; gabarit non rempli dans `CODEOWNERS` |
 | Signal d'alarme | constitution de plus de 150 lignes, règles d'un dossier de plus de 100 lignes ; pas de « Prêt » ou de « Terminé » ; `CLAUDE.md` qui ne renvoie pas à l'`AGENTS.md` voisin ; apprentissage répété sans règle ; registre sans nouvelle entrée depuis 60 jours (`--stale-days`) ; dernier audit il y a plus de 35 jours |
-| Note | constitution de plus de 100 lignes, trous dans la numérotation, apprentissage sans « Où vérifier », registre ou guide encore absent ; rôle qu'aucun workflow n'utilise, rôle sans lien dans `.claude/agents/` |
+| Note | constitution de plus de 100 lignes, trous dans la numérotation, apprentissage sans « Où vérifier », registre ou guide encore absent ; rôle qu'aucun workflow n'utilise, rôle sans lien dans `.claude/agents/` ; pas de `CODEOWNERS`, ou un fichier qui cadre les agents sans responsable |
 
 `--strict` ne fait échouer la commande que sur un problème : la CI peut la lancer à chaque PR. Les signaux d'alarme se traitent à l'audit.
 

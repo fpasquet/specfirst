@@ -39,7 +39,7 @@ Installés pour un projet, les skills sont inscrits dans un `skills-lock.json` �
 npx skills add fpasquet/specfirst#v1.0.0 --skill ui-directions ui-specs -a claude-code -y --copy
 ```
 
-Un skill retiré s'installe de la même façon, à son dernier commit : `ui-prototype`, que le parcours cliquable de `ui-specs` remplace, avec `npx skills add fpasquet/specfirst#958467e --skill ui-prototype`.
+Chaque [release](https://github.com/fpasquet/specfirst/releases) du dépôt a son tag (`v1.0.0`…) et donne la version de chaque skill qu'elle contient. Un skill retiré s'installe de la même façon, à son dernier commit : `ui-prototype`, que le parcours cliquable de `ui-specs` remplace, avec `npx skills add fpasquet/specfirst#958467e --skill ui-prototype`.
 
 Pour réinstaller à partir du fichier de verrouillage (nouveau clone, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Pour un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), un petit script du projet relance `add` pour chaque source épinglée :
 

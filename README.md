@@ -53,7 +53,7 @@ npx skills add fpasquet/specfirst --skill governance
 npx skills update
 ```
 
-Pour les versions épinglées (`skills-lock.json`), la réinstallation en CI et l'import dans le chat claude.ai, voir [Installation](https://specfirst.pages.dev/docs/demarrage/installation/) dans la documentation.
+Chaque [release](https://github.com/fpasquet/specfirst/releases) du dépôt (`v1.0.0`…) épingle un ensemble de skills et donne la version de chacun : `npx skills add fpasquet/specfirst#v1.0.0 --skill …`. Pour les versions épinglées (`skills-lock.json`), la réinstallation en CI et l'import dans le chat claude.ai, voir [Installation](https://specfirst.pages.dev/docs/demarrage/installation/) dans la documentation.
 
 `ui-prototype` a été retiré : le parcours cliquable de `ui-specs` le remplace, sans troisième rendu des écrans à tenir à jour. Sa dernière version (4.0.0) s'installe encore à son commit, [958467e](https://github.com/fpasquet/specfirst/tree/958467e/skills/ui-prototype).
 

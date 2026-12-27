@@ -1,6 +1,6 @@
 # Workflows
 
-<!-- Ce qu'un ticket suit une fois son plan accepté (skill tickets). Un workflow par section « ## » ; le ticket prend
+<!-- Ce qu'un ticket suit une fois pris (skill tickets). Un workflow par section « ## » ; le ticket prend
      celui de son étiquette, sinon celui « par défaut ». Cadre fixe, toujours dans cet ordre : Analyses (l'une après
      l'autre), Implémentations (la première obligatoire, les autres sur la même branche), Vérifications (en parallèle),
      Corrections, Fin. Chaque étape est un rôle de docs/agents/, suivi au besoin de sa consigne entre parenthèses.

@@ -11,7 +11,7 @@ Comment l'équipe travaille avec des agents à partir des specs. La constitution
 | `AGENTS.md` | Constitution : specs, commandes, règles du projet, prêt et terminé, 100 lignes au plus |
 | `<dossier>/AGENTS.md` | Règles d'un dossier (API, base de données, interface), lues quand on y travaille |
 | `CLAUDE.md` et autres | Un lien vers l'`AGENTS.md` du même dossier, jamais une deuxième version des règles |
-| `docs/workflows.md` | Ce qu'un ticket suit une fois son plan accepté : analyses, implémentations, vérifications, corrections, fin |
+| `docs/workflows.md` | Ce qu'un ticket suit une fois pris : analyses, implémentations, vérifications, corrections, fin |
 | `docs/agents/` | Un rôle par fichier (analyste, développeur, relecteurs, testeur), lu par l'agent qui tient l'étape |
 | `docs/learnings/` | Apprentissages (`LRN-NNN`), un par fichier, avec leur index |
 | `specs/requirements/decisions/` | Décisions d'architecture (`ADR-NNN`), une par fichier |

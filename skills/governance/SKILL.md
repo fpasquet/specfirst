@@ -28,7 +28,7 @@ Ce skill donne à une équipe des règles courtes que les agents suivent, une m�
 Quatre pièces :
 
 - **la constitution** (`AGENTS.md`), lue à chaque session, avec les règles des dossiers, et les définitions de **prêt** et de **terminé** ;
-- **les workflows** (`docs/workflows.md`) : ce qu'un ticket suit une fois son plan accepté, étape par étape, chaque étape tenue par un rôle (`docs/agents/`) ;
+- **les workflows** (`docs/workflows.md`) : ce qu'un ticket suit une fois pris, étape par étape, chaque étape tenue par un rôle (`docs/agents/`) ;
 - **les registres** : les apprentissages (`LRN-007`), tenus ici, et les décisions d'architecture (`ADR-003`), tenues par `requirements-doc` ;
 - **l'audit mensuel**, mécanique puis relu.
 

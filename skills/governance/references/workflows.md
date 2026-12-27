@@ -2,14 +2,14 @@
 
 ## 1. Ce qu'est un workflow
 
-Un workflow dit ce qu'un ticket suit une fois son plan accepté : qui analyse, qui code, qui vérifie, ce qui se passe quand une vérification trouve quelque chose, et ce que devient la PR. Il s'écrit dans `docs/workflows.md` (gabarit `templates/workflows.md`), lu par le skill `tickets` quand il prend et finit un ticket, pas à chaque session : la constitution n'en porte qu'un lien.
+Un workflow dit ce qu'un ticket suit une fois pris : qui l'analyse avant le plan, qui code, qui vérifie, ce qui se passe quand une vérification trouve quelque chose, et ce que devient la PR. Il s'écrit dans `docs/workflows.md` (gabarit `templates/workflows.md`), lu par le skill `tickets` quand il prend et finit un ticket, pas à chaque session : la constitution n'en porte qu'un lien.
 
 Un **cadre fixe de cinq temps**, toujours dans cet ordre :
 
 | Temps | Étapes | Ordre | Rôles |
 |---|---|---|---|
-| Analyses | 0 à 3 | l'une après l'autre ; chacune reçoit les notes d'avant | `analyste…` |
-| Implémentations | 1 à 4 ; la première est obligatoire | l'une après l'autre, sur la même branche | `developpeur…` |
+| Analyses | 0 à 3 | avant le plan, l'une après l'autre ; chacune reçoit les notes d'avant, et toutes nourrissent le plan | `analyste…` |
+| Implémentations | 1 à 4 ; la première est obligatoire | une fois le plan accepté par la personne, l'une après l'autre, sur la même branche | `developpeur…` |
 | Vérifications | 0 à 5 | en parallèle, une fois les implémentations poussées et leurs tests au vert | `relecteur…`, `testeur…` |
 | Corrections | un réglage | manuelles, ou automatiques en 1 ou 2 tours | le développeur de l'implémentation |
 | Fin | un réglage | PR en brouillon, ou prête pour revue quand plus rien n'est à corriger | — |

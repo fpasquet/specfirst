@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 9.1.0 · 27/12/2026
+
+- `decisions.mjs --accepted` liste les seules décisions acceptées (identifiant, titre, fichier, début de la décision), sans rien écrire, pas même l'index ; `--json` pour un script. Le rôle `relecteur-decisions` du skill `governance` en part pour confronter le diff aux décisions.
+
 ## 9.0.1 · 26/12/2026
 
 - Les exemples d'une règle (« Étant donné … », skill `ui-specs`) suivent la règle en sous-puces dans le cahier des charges, sans se mêler à son texte ; le parseur MDX partagé les lit.

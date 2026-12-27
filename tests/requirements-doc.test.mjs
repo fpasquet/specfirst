@@ -242,6 +242,15 @@ test('décisions : une par fichier, reprises en 6.7 avec leur statut, registre c
   assert.equal(clean.code, 0, clean.output);
   assert.match(clean.output, /Decisions in .*decisions: 3 \(1 remplacée, 1 acceptée, 1 abandonnée\), index written\.\nCode: not scanned/);
 
+  // Ce qu'un relecteur confronte au diff : les seules décisions acceptées, sans rien écrire (pas même l'index)
+  const index = join(out, 'sources', 'generated', 'decisions.md');
+  rmSync(index);
+  const accepted = run(script('decisions'), [out, '--accepted']);
+  assert.equal(accepted.code, 0, accepted.output);
+  assert.match(accepted.output, /^Accepted decisions \(1\), in .*decisions:\n {2}- ADR-002 · File dans PostgreSQL · .*decisions\/ADR-002-file-postgres\.md\n {6}Ce qui est retenu\.$/m);
+  assert.ok(!existsSync(index), 'lecture seule : l\'index n\'est pas réécrit');
+  assert.deepEqual(JSON.parse(run(script('decisions'), [out, '--accepted', '--json']).output).accepted.map((d) => d.id), ['ADR-002']);
+
   // Le build reprend le registre en 6.7 : tableau, puis chaque décision entière, avec sa pastille
   const build = run(script('build'), [out]);
   assert.equal(build.code, 0, build.output);

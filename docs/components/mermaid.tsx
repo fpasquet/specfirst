@@ -21,9 +21,55 @@ export function Mermaid({ chart }: { chart: string }) {
 
 function Source({ chart }: { chart: string }) {
   return (
-    <pre className="my-6 overflow-x-auto rounded-lg border bg-fd-card p-4 text-sm text-fd-muted-foreground">{chart}</pre>
+    <pre className={`${frame} text-sm text-fd-muted-foreground`}>{chart}</pre>
   );
 }
+
+// Le schéma et son texte de repli, dans le même cadre que les blocs de code
+const frame = 'my-6 overflow-x-auto rounded-xl border bg-fd-card p-4 sm:p-6';
+
+// Couleurs des schémas, celles du site (app/global.css) : nœuds indigo pâle bordés de la couleur de marque, groupes
+// en retrait, flèches et libellés lisibles sur le fond (contraste d'au moins 4.5:1 pour le texte)
+const palettes = {
+  default: {
+    darkMode: false,
+    background: '#ffffff',
+    primaryColor: '#eef0ff',
+    primaryBorderColor: '#7c7ff2',
+    primaryTextColor: '#1b1a3a',
+    secondaryColor: '#f4f3ff',
+    secondaryBorderColor: '#b9bbef',
+    secondaryTextColor: '#1b1a3a',
+    tertiaryColor: '#f8f8fd',
+    tertiaryBorderColor: '#d6d7f3',
+    tertiaryTextColor: '#1b1a3a',
+    lineColor: '#6e71a8',
+    textColor: '#1b1a3a',
+    clusterBkg: '#f7f7fd',
+    clusterBorder: '#c9cbef',
+    titleColor: '#312e81',
+    edgeLabelBackground: '#ffffff',
+  },
+  dark: {
+    darkMode: true,
+    background: '#121121',
+    primaryColor: '#1f1d40',
+    primaryBorderColor: '#7f83f5',
+    primaryTextColor: '#e4e6ff',
+    secondaryColor: '#1a1934',
+    secondaryBorderColor: '#3f3d82',
+    secondaryTextColor: '#e4e6ff',
+    tertiaryColor: '#161529',
+    tertiaryBorderColor: '#34336a',
+    tertiaryTextColor: '#e4e6ff',
+    lineColor: '#9599d8',
+    textColor: '#e4e6ff',
+    clusterBkg: '#15142a',
+    clusterBorder: '#3a3878',
+    titleColor: '#c7cbff',
+    edgeLabelBackground: '#121121',
+  },
+};
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -54,8 +100,9 @@ function Diagram({ chart }: { chart: string }) {
     securityLevel: 'strict',
     suppressErrorRendering: true,
     fontFamily,
-    theme,
-    flowchart: { wrappingWidth: 280 },
+    theme: 'base',
+    themeVariables: { ...palettes[theme], fontFamily, fontSize: '14px' },
+    flowchart: { wrappingWidth: 280, padding: 12 },
   });
   const svg = use(
     cached(`${theme}:${chart}`, () =>
@@ -66,5 +113,5 @@ function Diagram({ chart }: { chart: string }) {
     ),
   );
   if (!svg) return <Source chart={chart} />;
-  return <div className="my-6 flex justify-center overflow-x-auto [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div className={`${frame} mermaid-diagram flex justify-center [&_svg]:max-w-full`} dangerouslySetInnerHTML={{ __html: svg }} />;
 }

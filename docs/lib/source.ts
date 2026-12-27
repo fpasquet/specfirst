@@ -9,15 +9,20 @@ import { z } from 'zod';
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    // source : fichier du dépôt dont la page est tirée (pages générées par scripts/generate-pages.mjs)
-    schema: pageSchema.extend({ source: z.string().optional() }),
+    // source : fichier du dépôt dont la page est tirée, version : celle d'un skill (pages générées par scripts/generate-pages.mjs)
+    schema: pageSchema.extend({ source: z.string().optional(), version: z.string().optional() }),
     // Options par défaut, sauf les blocs de code dans un langage inconnu de Shiki (gitignore…) : du texte brut,
     // plutôt qu'un build qui échoue sur un README de skill
     mdxOptions: applyMdxPreset({
       // Blocs ```mermaid rendus en schémas (components/mermaid.tsx)
       remarkPlugins: [remarkMdxMermaid],
-      // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code
-      rehypeCodeOptions: { fallbackLanguage: 'text', themes: { light: 'github-light-high-contrast', dark: 'github-dark' } },
+      // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code.
+      // La classe language-… permet de revenir à la ligne dans les blocs de texte (en-têtes des scripts), pas dans le code
+      rehypeCodeOptions: {
+        fallbackLanguage: 'text',
+        addLanguageClass: true,
+        themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
+      },
     }),
   },
   meta: {

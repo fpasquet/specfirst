@@ -77,4 +77,10 @@ Avant la séance, [`ui-audit`](/docs/skills/ui-audit) peut faire un parcours à 
 
 Le skill vérifie que le ticket est prêt, se l'assigne, crée la branche et fait de ses critères la liste de travail. Le travail fini, il vérifie chaque critère, lance les contrôles du dépôt et ouvre la PR en brouillon qui cite le ticket. Les tickets d'une même vague se prennent en parallèle. Un bug ou une tâche technique s'ouvre de la même façon (« ouvre un ticket : … »), au format des modèles de l'équipe.
 
+Le premier ticket est celui des composants : [`design-system`](/docs/skills/design-system) copie les tokens des specs dans l'application, avec leur provenance, et en tire les classes et les composants que les écrans emploient ensuite.
+
+> « Mets en place la gouvernance des agents dans l'application. »
+
+[`governance`](/docs/skills/governance) écrit la constitution `AGENTS.md` : les commandes du dépôt, ses règles, et ce qu'est un ticket prêt et terminé, avec les identifiants des specs. Le workflow de l'équipe enchaîne l'analyse, les tests d'acceptation écrits d'abord depuis le ticket puis figés, le code, la recette critère par critère et des relectures dans un contexte neuf ; aucun agent ne fusionne une PR ([Gouvernance](/docs/equipe/gouvernance)). Chaque règle a un test qui cite son identifiant (`RF-DEMA-01`), et `trace.mjs` le vérifie en CI ([Des specs au code](/docs/methode/des-specs-au-code)).
+
 Les specs restent la référence. Chaque écran porte un statut d'implémentation (« En cours », « Livré », « À faire évoluer » ou « Écart ») ; un écart constaté dans le code est tranché, puis reporté dans les specs de la même PR ([Relire et publier](/docs/equipe/relire-et-publier)). L'accueil des specs résume les **changements à venir** (écrans et états pas encore livrés, écarts, tickets, dernière itération) ; la vue « À développer et écarts » (`build.mjs ui --status`) en montre les maquettes.

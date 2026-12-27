@@ -57,6 +57,34 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
+/* Blocs de texte (en-têtes des scripts, arborescences) : retour à la ligne plutôt qu'un défilement horizontal ; le code
+   garde ses lignes */
+pre:has(> code.language-text) {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Citations (demandes adressées à l'agent) : le texte porte déjà ses guillemets français */
+.prose blockquote p:first-of-type::before,
+.prose blockquote p:last-of-type::after {
+  content: none;
+}
+
+/* Nom d'un skill en lien dans un tableau : jamais coupé à son trait d'union */
+table a > code {
+  white-space: nowrap;
+}
+
+/* Schémas Mermaid : coins arrondis comme le reste du site */
+.mermaid-diagram :is(.node rect, .cluster rect, rect.basic) {
+  rx: 8px;
+  ry: 8px;
+}
+.mermaid-diagram .edgeLabel {
+  font-size: 0.8125rem;
+}
+
 /* Accueil : halo de couleurs et quadrillage discret derrière l'en-tête */
 .home-glow {
   background:

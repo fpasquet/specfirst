@@ -14,12 +14,17 @@ specfirst réunit des skills d'agents qui produisent les documents d'un projet *
 
 ## Les étapes
 
-| Étape | Skill | Produit |
+Les sept skills se rangent en trois temps : concevoir l'interface, préparer le développement, puis développer et vérifier.
+
+| Temps | Skill | Produit |
 |---|---|---|
-| 1. Choisir l'identité et la disposition | [`ui-directions`](/docs/skills/ui-directions) | le brief du projet, `propositions.html` (trois propositions à comparer ou à combiner), puis `tokens.css` et la décision écrite |
-| 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : brief du projet et changements à venir sur l'accueil, écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), parcours cliquables pour les tests utilisateurs et les démos, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
-| 3. Rédiger le cahier des charges | [`requirements-doc`](/docs/skills/requirements-doc) | le document technique de l'équipe de développement, en Markdown et en page HTML : exigences non fonctionnelles, architecture et stack validées, infrastructure, risques ; le registre des décisions d'architecture (ADR), que le code cite |
-| 4. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures, critères d'acceptation et dépendances, rangés en vagues ; puis leur prise, leur livraison en PR et leur tri, ainsi que les bugs et les tâches techniques, selon les conventions de l'outil |
+| **1. Concevoir** | [`ui-directions`](/docs/skills/ui-directions) | le brief du projet, `propositions.html` (trois propositions à comparer ou à combiner), puis `tokens.css` et la décision écrite |
+| | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : brief du projet et changements à venir sur l'accueil, écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), règles et leurs scénarios, parcours cliquables pour les tests utilisateurs et les démos, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
+| **2. Préparer le développement** | [`requirements-doc`](/docs/skills/requirements-doc) | le document technique de l'équipe de développement, en Markdown et en page HTML : exigences non fonctionnelles, architecture et stack validées, infrastructure, risques ; le registre des décisions d'architecture (ADR), que le code cite |
+| | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures, critères d'acceptation et dépendances, rangés en vagues ; puis leur prise, leur livraison en PR, les remarques de revue et la rétro, ainsi que les bugs et les tâches techniques, selon les conventions de l'outil |
+| **3. Développer et vérifier** | [`design-system`](/docs/skills/design-system) | dans l'application : les tokens des specs avec leur provenance, les classes sémantiques, les composants (shadcn/ui ou daisyUI) et Storybook |
+| | [`governance`](/docs/skills/governance) | dans l'application : la constitution `AGENTS.md`, prêt et terminé reliés aux identifiants des specs, les workflows et les rôles des agents, le registre des apprentissages et l'audit mensuel des règles |
+| | [`ui-audit`](/docs/skills/ui-audit) | sur une interface qui existe : un rapport priorisé d'accessibilité et d'UX, la conformité de chaque écran à sa maquette, un parcours essayé par un agent qui n'a pas lu les specs, des tests avec des utilisateurs |
 
 ```mermaid
 flowchart LR

@@ -75,7 +75,9 @@ Ce que la recette et les vérifications trouvent se range en deux :
 
 **Corrections manuelles**, par défaut et sans workflow : la personne lit les tableaux et choisit ce qui se corrige. **Automatiques**, si le workflow le dit : ce qui est à corriger repart au développeur, avec les remarques et leur preuve, sur la même branche ; puis la recette et les vérifications repassent. Autant de tours que le workflow en donne, 2 au plus : une correction qui ne converge pas en deux tours cache souvent une question de specs. Ce qui reste ensuite revient à la personne, avec l'historique des tours.
 
-**La PR** s'ouvre en brouillon, avec l'accord de la personne. Son corps suit le modèle du dépôt, reprend le tableau de la recette, et finit par une section que le modèle n'a pas :
+**Les apprentissages lus** à la préparation ont chacun une issue, dite dans la PR : il a tenu (`learnings.mjs --confirm LRN-007`, commité avec le code), le ticket le contredit (sa leçon corrigée dans la PR, puis `--confirm`), ou un piège nouveau devient un apprentissage (`--new`). Sinon : « Apprentissages : rien ». Un registre qui n'est jamais relu finit par tromper l'agent suivant.
+
+**La PR** s'ouvre en brouillon, avec l'accord de la personne. Son corps suit le modèle du dépôt, reprend le tableau de la recette et la ligne des apprentissages, et finit par une section que le modèle n'a pas :
 
 ```markdown
 ## Reste pour une personne

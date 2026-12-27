@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.7.0 · 27/12/2026
+
+- Fin d'un ticket : la PR dit ce que deviennent les apprentissages lus à la préparation, confirmés (`learnings.mjs --confirm`, skill `governance`), corrigés, nouveaux, ou « rien pour les apprentissages ».
+
 ## 3.6.0 · 27/12/2026
 
 - Cadrage complet : les modèles de repli de tâche technique et de fonctionnalité ont un contrat d'API (aucun, ajout, dépréciation, rupture) et un déploiement (variable, secret, migration, ou « aucun »), et chaque critère dit comment il se vérifie. La préparation en fait des questions quand la définition de prêt les demande. La rétro propose trois choses au plus, chacune appuyée sur un fait de la PR, et « rien à proposer » est une réponse valable. Un commit écrit par un agent porte la marque que prévoit la constitution.

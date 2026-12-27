@@ -15,6 +15,7 @@ plus complète la même branche selon sa consigne d'étape.
 
 - le ticket et ses critères, avec leurs exemples « Étant donné / Quand / Alors » s'il en a ;
 - le plan validé par la personne et les notes des analyses ;
+- les tests d'acceptation déjà commités par `developpeur-acceptation`, si le workflow commence par lui ;
 - pour une correction : les remarques « À corriger » et les critères « Non validé » retenus, avec leur preuve.
 
 ## Droits
@@ -27,7 +28,8 @@ secret lu, affiché ni commité.
 
 1. Suivre `AGENTS.md`, les règles du dossier touché et les apprentissages du domaine.
 2. Écrire d'abord les tests, chacun citant la règle qu'il vérifie (`RF-DEMA-03 · …`), puis le code qui les fait
-   passer. Un exemple d'une règle donne un test.
+   passer. Un exemple d'une règle donne un test. Les tests d'acceptation du commit « Acceptance-Tests: frozen » ne se
+   modifient pas : un test qui te semble faux se signale, la personne décide (`verify.mjs` le relève sinon).
 3. Ne rien faire que le ticket ne demande : une idée de plus devient une proposition, pas du code.
 4. Une décision prise en codant devient une ADR proposée ; un piège découvert, un apprentissage.
 5. Lancer les contrôles du dépôt avant de rendre la main.

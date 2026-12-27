@@ -156,7 +156,7 @@ Le cahier des charges (skill `requirements-doc`) ne donne pas de tickets : ses e
 
 ## Finir un ticket
 
-Avec un workflow, ses étapes prennent la place des étapes 1, 6 et 7 ; sans workflow, ces étapes se font telles qu'écrites, par l'agent qui a codé, sauf la relecture des specs.
+Avec un workflow, ses rôles tiennent les étapes 1, 2, 6 et 7 (implémentations de plus, recette par le `testeur`, vérifications, corrections). Sans workflow, l'agent qui a codé les fait lui-même, sauf la relecture des specs, toujours dans un contexte neuf.
 
 1. **Implémentations de plus** du workflow, s'il en a : l'une après l'autre, sur la même branche, chacune dans un contexte neuf avec le fichier de son rôle et sa consigne d'étape.
 2. **Recette, critère par critère** (`references/livraison.md` §3) : chaque critère d'acceptation, et chaque exemple « Étant donné / Quand / Alors » qu'il porte, reçoit **Validé**, **Non validé** ou **Non vérifiable**, avec sa preuve : la commande lancée et sa sortie utile, ou le raisonnement avec `fichier:ligne`. Un « Non vérifiable » dit pourquoi ; rien ne se coche sans preuve. Le `testeur` du workflow la fait, s'il en a un.

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.5.0 · 27/12/2026
+
+- Tests d'acceptation figés : `verify.mjs` signale tout fichier qu'a écrit un commit marqué `Acceptance-Tests: frozen` (rôle `developpeur-acceptation` du skill `governance`), ou nommé par `--frozen <commit>`, et qui a changé ou disparu depuis. Prendre un ticket commence par ces tests quand le workflow le dit ; Finir ne lance que les vérifications que le diff déclenche (`workflows.mjs --diff`).
+
 ## 3.4.0 · 27/12/2026
 
 - Nouveau mode « Traiter les remarques d'une revue » (`livraison.md` §6) : lit les fils non résolus de la PR, vérifie chaque remarque sur le code et la classe avec sa preuve (à corriger, à discuter, déjà traitée, hors du ticket), fait valider le tableau avant de coder, corrige test d'abord, relance la recette et les contrôles, puis répond à chaque fil après accord. Il ne résout jamais un fil. `outils.md` dit où lire et comment répondre sur GitHub et GitLab. La rétro passe au §7.

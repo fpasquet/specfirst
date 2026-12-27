@@ -3,7 +3,7 @@
  * Vérification de fin de ticket : ce que les changements de la branche affaiblissent ou cachent, avant la PR
  * (references/livraison.md §3). Se lance depuis le dépôt, sur la branche du ticket.
  *
- * Usage : node verify.mjs [--base origin/main] [--strict] [--json]
+ * Usage : node verify.mjs [--base origin/main] [--frozen <commit>] [--strict] [--json]
  *
  * Compare la branche (commits et fichiers modifiés ou nouveaux, pas encore commités) à son point de départ depuis
  * --base (par défaut la branche par défaut d'origin, sinon main). Signale, ligne par ligne :
@@ -15,6 +15,9 @@
  *   - swallowed  erreur avalée (catch vide, .catch(() => {}), except: pass) ;
  *   - todo       TODO, FIXME, XXX ou HACK ajouté dans le code.
  * Les instantanés modifiés (__snapshots__, .snap) sont une note : à relire, pas une faute.
+ * Tests d'acceptation figés (frozen) : un commit de la branche qui porte la ligne de fin « Acceptance-Tests: frozen »
+ * (rôle developpeur-acceptation du skill governance), ou que nomme --frozen <commit>, a écrit les tests d'acceptation
+ * avant le code. Chaque fichier qu'il a écrit et qui a changé depuis, ou disparu, commité ou non, est signalé.
  * Chaque ligne signalée se justifie dans la PR ou se corrige. Code de sortie 1 avec --strict s'il en reste une.
  */
 import { execFileSync } from 'node:child_process';
@@ -34,7 +37,7 @@ const tryGit = (...a) => {
 
 const root = tryGit('rev-parse', '--show-toplevel');
 if (!root) {
-  console.error('Usage: node verify.mjs [--base origin/main] [--strict] [--json]   (run it inside the git repository of the ticket)');
+  console.error('Usage: node verify.mjs [--base origin/main] [--frozen <commit>] [--strict] [--json]   (run it inside the git repository of the ticket)');
   process.exit(2);
 }
 process.chdir(root);
@@ -86,6 +89,30 @@ const ASSERT = /\bexpect\s*\(|\bassert[\w.]*\s*\(|\bassert\s|\.should\b|\bt\.(?:
 
 const findings = [];
 const notes = [];
+
+// ---------- Tests d'acceptation figés ----------
+const FROZEN_TRAILER = 'Acceptance-Tests';
+const marked = git('log', `--format=%H%x09%(trailers:key=${FROZEN_TRAILER},valueonly,separator=%x2C)`, `${start}..HEAD`)
+  .split('\n')
+  .filter((line) => /\tfrozen\b/i.test(line))
+  .map((line) => line.split('\t')[0]);
+const frozen = [...new Set([...args.flatMap((a, i) => (a === '--frozen' && args[i + 1] ? [args[i + 1]] : [])), ...marked])];
+for (const ref of frozen) {
+  const sha = tryGit('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+  if (!sha || tryGit('merge-base', '--is-ancestor', sha, 'HEAD') === null || tryGit('merge-base', '--is-ancestor', sha, start) !== null) {
+    console.error(`--frozen ${ref}: not a commit of this branch (after ${start.slice(0, 7)}, up to HEAD).`);
+    process.exit(2);
+  }
+  const written = git('show', '--no-renames', '--name-only', '--diff-filter=AM', '--format=', sha).split('\n').filter(Boolean);
+  if (!written.length) {
+    notes.push(`${sha.slice(0, 7)} adds or changes no file: nothing to keep frozen`);
+    continue;
+  }
+  const changedSince = new Set(git('diff', '--no-renames', '--name-only', sha, '--', ...written).split('\n').filter(Boolean));
+  for (const path of written) {
+    if (changedSince.has(path)) findings.push({ kind: 'frozen', where: path, label: `acceptance test ${existsSync(join(root, path)) ? 'changed' : 'deleted'} since ${sha.slice(0, 7)}, which wrote it before the code`, text: '' });
+  }
+}
 const addedNames = new Set();
 for (const [path, { added }] of files) if (isTest(path)) for (const { text } of added) {
   const m = text.match(TEST_NAME);
@@ -124,7 +151,7 @@ if (args.includes('--json')) {
   if (findings.length) {
     console.log(`\nTo fix or justify in the pull request (${findings.length}):`);
     for (const f of findings) console.log(`  - ${f.kind}: ${f.where}: ${f.label}${f.text ? ` · ${f.text}` : ''}`);
-  } else console.log('No test weakened, no error hidden, no TODO added.');
+  } else console.log(`No test weakened, no error hidden, no TODO added${frozen.length ? ', acceptance tests unchanged' : ''}.`);
   for (const note of notes) console.log(`NOTE: ${note}`);
 }
 process.exit(args.includes('--strict') && findings.length ? 1 : 0);

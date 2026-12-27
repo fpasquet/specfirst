@@ -22,6 +22,8 @@ Une réponse qui change les specs s'y reporte dans la même PR (skill `ui-specs`
 
 Les critères forment la liste de travail. Un test par règle, écrit avant le code, qui cite l'identifiant de la règle dans son nom (`RF-DEMA-03 · rouvre une demande résolue`). Une règle qui a des exemples (« Étant donné …, quand …, alors … ») a un test par exemple ; si l'équipe écrit ses tests d'acceptation en Gherkin, `scenarios.mjs` du skill `ui-specs` en tire les scénarios, étiquetés par la règle. Une décision prise en codant s'écrit proposée dans le registre (`decisions.mjs --new`) ; un piège découvert, en apprentissage (`learnings.mjs --new`), dans la même PR.
 
+**Les tests d'acceptation d'abord**, si le workflow commence ses implémentations par `developpeur-acceptation` (skill `governance`) : juste après l'accord sur le plan, dans un contexte neuf, ce rôle écrit un test par critère et par exemple, à partir de leurs seuls textes, vérifie qu'ils échouent et les commite avec la ligne de fin `Acceptance-Tests: frozen`. Le développeur part de ce commit sans toucher à ces tests ; un test qui lui semble faux se signale à la personne. Un critère que le rôle n'a pas pu automatiser reste à la recette.
+
 Les implémentations de plus du workflow (documentation, tests de bout en bout, changelog) suivent, l'une après l'autre, sur la même branche, chacune avec sa consigne d'étape.
 
 ## 3. Vérifier
@@ -42,7 +44,7 @@ Avant la revue, dans cet ordre :
 
    La preuve est la commande lancée et sa sortie utile, sinon le raisonnement avec `fichier:ligne`. Un test écrit seulement pour prouver un critère ne se commite pas, sauf s'il mérite de rester. Un ticket sans critère n'a pas de recette : le signaler.
 2. **Les contrôles du dépôt** : la commande de la constitution (« Terminé »), sinon celle de `CONTRIBUTING.md`, d'un Makefile ou du `package.json`.
-3. **Ce que les changements affaiblissent** : `node <skill>/scripts/verify.mjs` signale, ligne par ligne, un test désactivé ou isolé, un test supprimé, un fichier de test qui perd des assertions, une erreur de type ou de lint masquée, une erreur avalée, un `TODO` ajouté. Chaque ligne se corrige, ou se justifie dans la PR (un test supprimé avec la règle qu'il couvrait, un `@ts-expect-error` avec le ticket qui le retirera).
+3. **Ce que les changements affaiblissent** : `node <skill>/scripts/verify.mjs` signale, ligne par ligne, un test désactivé ou isolé, un test supprimé, un fichier de test qui perd des assertions, une erreur de type ou de lint masquée, une erreur avalée, un `TODO` ajouté, et un test d'acceptation changé depuis le commit qui l'a figé (`Acceptance-Tests: frozen`, ou `--frozen <commit>`). Chaque ligne se corrige, ou se justifie dans la PR (un test supprimé avec la règle qu'il couvrait, un `@ts-expect-error` avec le ticket qui le retirera, un test figé corrigé avec l'accord de la personne).
 4. **Les registres**, s'ils existent :
    - `trace.mjs <projet>/ui --screen <écrans> --strict` (`ui-specs`) : chaque règle des écrans du ticket a un test qui la cite ;
    - `decisions.mjs <projet>/requirements --strict` (`requirements-doc`) : le code ne suit aucune décision proposée, remplacée ou abandonnée ;

@@ -171,14 +171,14 @@ Rien ne se code avant que la personne ait validé ce tableau. Après les correct
 
 ## La rétro d'une PR
 
-Quand une personne a relu la PR et que ses remarques ont changé le code, elles disent ce que la préparation et la vérification n'ont pas vu. Sur demande, le skill cherche pour chacune la cause : une règle des specs ambiguë, un apprentissage qui n'a pas été lu ou qui n'existait pas, un contrôle qui aurait pu la voir, une règle de la constitution ignorée. Il vérifie chaque cause sur sa source, puis propose un tableau : un apprentissage, une règle si l'apprentissage existait déjà ([la règle des deux erreurs](/docs/equipe/gouvernance#la-règle-des-deux-erreurs)), un contrôle automatique de préférence à une règle écrite, ou une précision des specs. Il n'applique rien : la personne choisit, et chaque changement passe par sa propre PR.
+Quand une personne a relu la PR et que ses remarques ont changé le code, elles disent ce que la préparation et la vérification n'ont pas vu. Sur demande, le skill cherche pour chacune la cause : une règle des specs ambiguë, un apprentissage qui n'a pas été lu ou qui n'existait pas, un contrôle qui aurait pu la voir, une règle de la constitution ignorée. Il vérifie chaque cause sur sa source, puis propose un tableau de trois propositions au plus, chacune appuyée sur un fait de la PR (commentaire, ligne du diff, commit) : un apprentissage, une règle si l'apprentissage existait déjà ([la règle des deux erreurs](/docs/equipe/gouvernance#la-règle-des-deux-erreurs)), un contrôle automatique de préférence à une règle écrite, ou une précision des specs. « Rien à proposer » est une rétro valable. Il n'applique rien : la personne choisit, et chaque changement passe par sa propre PR.
 
 ## Les tickets hors des specs
 
 Bugs, tâches techniques, dette, évolutions demandées hors des specs : le skill crée tout type de ticket.
 
 1. Il cherche un doublon dans les tickets **et les PR**, ouverts ou fermés, et dit ce qu'il a cherché.
-2. Il rédige au format du modèle de l'équipe. Sans modèle pour ce type, il suit une structure de repli : étapes pour reproduire, attendu, obtenu et environnement pour un bug ; contexte, proposition, impact, risques et vérification pour une tâche technique.
+2. Il rédige au format du modèle de l'équipe. Sans modèle pour ce type, il suit une structure de repli : étapes pour reproduire, attendu, obtenu et environnement pour un bug ; contexte, proposition, impact, contrat d'API, déploiement, risques et vérification pour une tâche technique. Chaque critère dit comment il se vérifie.
 3. Il propose le type, les étiquettes et la priorité, montre le ticket, puis le crée après accord.
 
 <Callout title="Faille de sécurité" type="warn">

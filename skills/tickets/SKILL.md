@@ -2,16 +2,16 @@
 name: tickets
 description: >-
   Crée, envoie, prend, termine et trie les tickets d'un projet dans n'importe quel outil de suivi
-  (GitHub, GitLab, Jira, Linear, Trello, ou fichiers Markdown du dépôt), selon les conventions de
-  l'outil et du dépôt : modèles, types, champs, étiquettes, statuts, liens. Envoie aussi les tickets
-  tirés des specs (captures et critères compris), sans doublon, et garde leur référence dans les
-  specs. Prendre : ticket prêt, assigné, branche, specs et apprentissages lus, questions avant le
-  plan. Finir : critères et définition de terminé vérifiés, tests affaiblis repérés, specs relues
-  face au code dans un contexte neuf, PR en brouillon. Rétro : ce que la revue a vu et pas les
-  contrôles. Trier : type, étiquettes et priorité proposés. Utiliser dès que la personne parle de
-  créer, ouvrir, rédiger, envoyer, prendre, commencer, terminer, livrer ou trier un ticket, une
-  issue, une carte, une story, un bug ou une faille à signaler, une tâche technique, du backlog, ou
-  de la rétro d'une PR, même sans dire « ticket ».
+  (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), selon les conventions de l'outil et du
+  dépôt : modèles, types, champs, étiquettes, statuts, liens. Envoie aussi les tickets tirés des
+  specs, sans doublon, et garde leur référence dans les specs. Prendre : ticket prêt, assigné,
+  branche, specs et apprentissages lus, questions avant le plan. Finir : recette critère par critère
+  avec preuve, définition de terminé, tests affaiblis repérés, relectures dans un contexte neuf,
+  corrections bornées, PR en brouillon ; suit le workflow de l'équipe. Rétro : ce que la revue a vu et
+  pas les contrôles. Trier : type, étiquettes et priorité proposés. Utiliser dès que la personne parle
+  de créer, ouvrir, rédiger, envoyer, prendre, commencer, terminer, livrer ou trier un ticket, une
+  issue, une carte, une story, un bug ou une faille à signaler, une tâche technique, du backlog, ou de
+  la rétro d'une PR, même sans dire « ticket ».
 license: MIT
 compatibility: >-
   Node 18+ et git pour les scripts. Accès à l'outil de suivi par son connecteur, sa CLI connectée
@@ -19,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "3.2.1"
+  version: "3.3.0"
 ---
 
 # Tickets
@@ -40,9 +40,9 @@ Ce skill prend en charge les gestes répétés autour des tickets, dans l'outil 
 |---|---|
 | Créer | la mémoire, le modèle de ticket choisi (à défaut, la section du type dans `modeles.md`), les étiquettes avec leur description, la section de `CONTRIBUTING.md` sur les tickets |
 | Envoyer des specs | le résumé du lot, la mémoire, puis le corps de chaque ticket au moment de l'envoyer |
-| Prendre | le ticket, la section de `CONTRIBUTING.md` sur la prise d'un ticket, les règles de branche et la section « Prêt » d'`AGENTS.md` ou `CLAUDE.md`, `references/livraison.md` §1 ; puis les sources de ses écrans, ses décisions et les apprentissages de son domaine |
-| Finir | le ticket, le modèle de PR, les contrôles demandés avant une PR et la section « Terminé » (`AGENTS.md`, `CONTRIBUTING.md`, cible `check` d'un Makefile, scripts du `package.json`), `references/livraison.md` §3 et §4 |
-| Rétro | les remarques de la revue de la PR, son diff, `references/livraison.md` §5 |
+| Prendre | le ticket, la section de `CONTRIBUTING.md` sur la prise d'un ticket, les règles de branche et la section « Prêt » d'`AGENTS.md` ou `CLAUDE.md`, `references/livraison.md` §1, le workflow du ticket s'il y en a (`docs/workflows.md`) ; puis les sources de ses écrans, ses décisions et les apprentissages de son domaine |
+| Finir | le ticket, le modèle de PR, les contrôles demandés avant une PR et la section « Terminé » (`AGENTS.md`, `CONTRIBUTING.md`, cible `check` d'un Makefile, scripts du `package.json`), `references/livraison.md` §3 à §5, le workflow du ticket et les rôles qu'il cite (`docs/agents/`) |
+| Rétro | les remarques de la revue de la PR, son diff, `references/livraison.md` §6 |
 | Trier | les tickets ouverts (quelques champs), les étiquettes, les règles de priorité |
 
 ## L'outil, l'accès et la mémoire
@@ -149,23 +149,29 @@ Le cahier des charges (skill `requirements-doc`) ne donne pas de tickets : ses e
 3. **Créer la branche** depuis la branche par défaut à jour (`git fetch origin`). Son nom suit les règles du dépôt, sinon celles de l'outil (`outils.md` : Jira et Linear relient une branche qui porte la clé du ticket), sinon `<type>/<sujet-en-kebab-case>`, le type tiré du ticket (bug → `fix`, fonctionnalité → `feat`, tâche → `chore`, `refactor`, `docs`, `ci` selon sa nature). Si la personne travaille sur plusieurs tickets à la fois, ou si le dépôt le demande, créer un worktree à côté du dépôt : `git worktree add ../<dépôt>-<sujet> -b <branche> origin/<branche par défaut>`.
 4. **Faire des critères la liste de travail** (outil de tâches de l'agent s'il existe), un critère par tâche.
 5. **Lire ce que les étiquettes désignent** : la description d'une étiquette de domaine ou de partie du code indique souvent quel dossier de documentation ou de code lire ; s'en tenir à celui-là.
-6. Un **bug** commence par un test ou une commande qui le reproduit et échoue.
+6. Un **bug** commence par un test ou une commande qui le reproduit et échoue (l'analyse du workflow, s'il en prévoit une).
 7. Un **ticket tiré des specs** renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche avec la personne, puis se reporte dans les specs, dans la même PR (skill `ui-specs`, `developpements.md` §2 et §3) : l'agent propose la décision, il ne la prend pas.
-8. **Préparer avant de coder** (`references/livraison.md` §1) : la définition de prêt de la constitution si elle existe, les sources de ses écrans, les décisions qu'il applique, les apprentissages de son domaine ; puis **les questions avant le plan**, posées en une fois avec une réponse par défaut ; puis le plan (fichiers, un test par règle écrit d'abord, cas limites), et attendre l'accord avant d'écrire du code.
+8. **Trouver le workflow du ticket**, si le dépôt en déclare (`docs/workflows.md`, skill `governance`) : `node <skill governance>/scripts/workflows.mjs --labels <étiquettes du ticket>` le donne étape par étape, sinon lire le fichier (le workflow de l'étiquette, sinon celui « par défaut »). Deux workflows possibles : la personne choisit. Ses **analyses** passent maintenant, l'une après l'autre, chacune dans un contexte neuf (sous-agent, sinon nouvelle session) avec le fichier de son rôle, le ticket, sa consigne d'étape et les notes d'avant ; aucune ne modifie le dépôt. Sans workflow, le cycle de ce skill s'applique tel quel.
+9. **Préparer avant de coder** (`references/livraison.md` §1), avec les notes des analyses : la définition de prêt de la constitution si elle existe, les sources de ses écrans, les décisions qu'il applique, les apprentissages de son domaine ; puis **les questions avant le plan**, posées en une fois avec une réponse par défaut ; puis le plan (fichiers, un test par règle écrit d'abord, cas limites), et attendre l'accord avant d'écrire du code.
 
 ## Finir un ticket
 
-1. **Critère par critère**, indiquer où il est rempli (fichier, test) ; un critère non rempli se signale, avec la raison.
-2. **Lancer les contrôles du dépôt** : la commande qu'il désigne avant une PR (section « Terminé » de la constitution, cible `check` d'un Makefile, script `check`, ou la liste de `CONTRIBUTING.md`), ou une version limitée aux changements pendant le travail si elle existe. Vérifier les messages de commit si le dépôt a commitlint (`npx commitlint --from origin/<branche par défaut> --to HEAD`). Dans un worktree sans `node_modules`, appeler les binaires du dépôt principal plutôt que de réinstaller.
-3. **Repérer ce que les changements affaiblissent** : `node <skill>/scripts/verify.mjs` (test désactivé, isolé ou supprimé, assertions perdues, erreur masquée ou avalée, `TODO` ajouté). Chaque ligne se corrige, ou se justifie dans la PR. Puis les registres qui existent : `decisions.mjs --strict` (`requirements-doc`), `learnings.mjs --strict` (`governance`) ; et la définition de terminé de la constitution, condition par condition (`references/livraison.md` §3).
-4. **Ticket tiré des specs** : `trace.mjs <projet>/ui --screen <écrans du ticket> --strict` (skill `ui-specs`) vérifie que chaque règle de ses écrans a un test qui la cite ; une règle sans test se signale comme un critère non rempli. Puis **relire les specs face au code dans un contexte neuf** (sous-agent, sinon nouvelle session), avec le ticket, les sources de ses écrans, le diff et la consigne de `references/livraison.md` §4 ; reprendre son tableau tel quel. Si les specs suivent l'implémentation, proposer le statut de ses écrans d'après ce tableau (`done`, `change`, ou `gap` avec une note) ; pour `done` (`status.mjs <projet>/ui --set e2=done`), commité dans la même PR ; depuis un dépôt de specs, ou si l'équipe sépare specs et code, dans une PR de specs qui cite celle du code.
-5. **Relecture du dépôt** : si ses consignes déclarent un sous-agent de relecture pour la fin d'un travail, le lancer.
-6. **Rédiger la PR** à partir du modèle du dépôt : chaque section remplie, cases cochées seulement pour ce qui a été fait, ticket cité comme l'outil le relie (`outils.md`) : de façon à le fermer s'il est entièrement traité, en simple référence sinon. Titre selon les conventions du dépôt.
-7. **Avec l'accord de la personne** : pousser, ouvrir la PR en brouillon, puis passer le ticket en revue.
+Avec un workflow, ses étapes prennent la place des étapes 1, 6 et 7 ; sans workflow, ces étapes se font telles qu'écrites, par l'agent qui a codé, sauf la relecture des specs.
+
+1. **Implémentations de plus** du workflow, s'il en a : l'une après l'autre, sur la même branche, chacune dans un contexte neuf avec le fichier de son rôle et sa consigne d'étape.
+2. **Recette, critère par critère** (`references/livraison.md` §3) : chaque critère d'acceptation, et chaque exemple « Étant donné / Quand / Alors » qu'il porte, reçoit **Validé**, **Non validé** ou **Non vérifiable**, avec sa preuve : la commande lancée et sa sortie utile, ou le raisonnement avec `fichier:ligne`. Un « Non vérifiable » dit pourquoi ; rien ne se coche sans preuve. Le `testeur` du workflow la fait, s'il en a un.
+3. **Lancer les contrôles du dépôt** : la commande qu'il désigne avant une PR (section « Terminé » de la constitution, cible `check` d'un Makefile, script `check`, ou la liste de `CONTRIBUTING.md`), ou une version limitée aux changements pendant le travail si elle existe. Vérifier les messages de commit si le dépôt a commitlint (`npx commitlint --from origin/<branche par défaut> --to HEAD`). Dans un worktree sans `node_modules`, appeler les binaires du dépôt principal plutôt que de réinstaller.
+4. **Repérer ce que les changements affaiblissent** : `node <skill>/scripts/verify.mjs` (test désactivé, isolé ou supprimé, assertions perdues, erreur masquée ou avalée, `TODO` ajouté). Chaque ligne se corrige, ou se justifie dans la PR. Puis les registres qui existent : `decisions.mjs --strict` (`requirements-doc`), `learnings.mjs --strict` (`governance`) ; et la définition de terminé de la constitution, condition par condition (`references/livraison.md` §3).
+5. **Ticket tiré des specs** : `trace.mjs <projet>/ui --screen <écrans du ticket> --strict` (skill `ui-specs`) vérifie que chaque règle de ses écrans a un test qui la cite ; une règle sans test compte comme un critère non validé.
+6. **Vérifications**, chacune dans un contexte neuf, avec seulement ce que son rôle dit recevoir : celles du workflow, en parallèle si l'agent lance des sous-agents, sinon l'une après l'autre en nouvelles sessions ; sans workflow, pour un ticket tiré des specs, la relecture des specs face au code (`references/livraison.md` §4), puis le sous-agent de relecture que déclarent les consignes du dépôt. Reprendre leurs tableaux tels quels. Chaque remarque est **À corriger** ou **À discuter**.
+7. **Corrections** (`references/livraison.md` §5) : manuelles par défaut, la personne choisit ce qui se corrige ; automatiques si le workflow le dit : les remarques « À corriger » et les critères « Non validé » repartent au développeur, sur la même branche, puis la recette et les vérifications repassent, pour le nombre de tours du workflow (2 au plus). Ce qui reste ensuite revient à la personne, comme tout « À discuter » et tout « Non vérifiable ».
+8. **Statut des écrans**, si les specs suivent l'implémentation : le proposer d'après le tableau de la relecture (`done`, `change`, ou `gap` avec une note) ; pour `done` (`status.mjs <projet>/ui --set e2=done`), commité dans la même PR ; depuis un dépôt de specs, ou si l'équipe sépare specs et code, dans une PR de specs qui cite celle du code.
+9. **Rédiger la PR** à partir du modèle du dépôt : chaque section remplie, cases cochées seulement pour ce qui a été fait, le tableau de la recette, et une section **« Reste pour une personne »** : remarques à discuter, critères non vérifiables, ce qui reste à corriger après les tours automatiques, réponses par défaut retenues sans confirmation (« Rien » s'il ne reste rien). Ticket cité comme l'outil le relie (`outils.md`) : de façon à le fermer s'il est entièrement traité, en simple référence sinon. Titre selon les conventions du dépôt.
+10. **Avec l'accord de la personne** : pousser, ouvrir la PR en brouillon, puis passer le ticket en revue. La PR ne sort du brouillon que si la fin du workflow est « prête pour revue », que plus rien n'est « À corriger » ni « Non validé » et que les contrôles passent. Aucun agent n'approuve ni ne fusionne une PR.
 
 ## Rétro d'une PR
 
-Après la revue d'une personne, quand ses remarques ont donné lieu à des corrections (`references/livraison.md` §5) :
+Après la revue d'une personne, quand ses remarques ont donné lieu à des corrections (`references/livraison.md` §6) :
 
 1. **Lire les remarques** de la revue et ne garder que celles qui ont changé le code.
 2. **Chercher pour chacune pourquoi la préparation ou la vérification ne l'a pas vue** : règle des specs ambiguë ou absente, apprentissage non lu ou inexistant, contrôle qui aurait pu la voir, règle de la constitution ignorée ou manquante. Vérifier chaque cause sur sa source.
@@ -200,4 +206,4 @@ Après la revue d'une personne, quand ses remarques ont donné lieu à des corre
 
 - Il ne rédige ni les specs ni le cahier des charges : les tickets tirés des specs viennent du lot du skill `ui-specs`.
 - Il n'invente aucune convention : une étiquette, un statut ou un champ absents se signalent.
-- Il ne marque jamais une PR comme prête pour la revue et ne la fusionne jamais.
+- Il n'approuve ni ne fusionne jamais une PR, et ne la sort du brouillon que si le workflow du ticket le prévoit et que plus rien n'est à corriger.

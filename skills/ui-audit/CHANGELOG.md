@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.7.2 · 27/12/2026
+
+- La recette de conformité attend que la maquette s'affiche seule (`?step=`) avant de la capturer. Si le script de sa page a échoué, `conform.mjs` le signale comme une erreur, avec l'adresse à ouvrir, au lieu de comparer tout le parcours à l'écran livré.
+
 ## 0.7.1 · 26/12/2026
 
 - Un écart ou un statut de la recette de conformité se commite dans la PR qui livre l'écran.

@@ -180,7 +180,30 @@ function mdxPage() {
 
 function scriptHeader(text) {
   const doc = text.match(/^(?:#!.*\n)?(?:\/\/.*\n)*\/\*\*\n([\s\S]*?)\n\s*\*\//)?.[1];
-  return doc?.split('\n').map((line) => line.replace(/^ \* ?| \*$/, '')).join('\n').trim();
+  return doc && reflow(doc.split('\n').map((line) => line.replace(/^ \* ?| \*$/, '')).join('\n').trim());
+}
+
+/**
+ * Recolle les lignes d'un paragraphe que le code coupe vers 120 colonnes, pour que la page les remette à la largeur de
+ * l'écran (les blocs de texte reviennent à la ligne, app/global.css). Une ligne courte, indentée (options, exemples),
+ * qui finit par « : » ou qui commence une liste ou un usage garde sa place.
+ */
+function reflow(text) {
+  const lines = [];
+  for (const line of text.split('\n')) {
+    const prev = lines.at(-1);
+    const joins =
+      prev &&
+      prev.length >= 80 &&
+      line.trim() &&
+      !/^\s/.test(prev) &&
+      !/^\s/.test(line) &&
+      !/:$/.test(prev.trimEnd()) &&
+      !/^([-*•]\s|\d+[.)]\s|Usage\b|Exemples?\b)/.test(line);
+    if (joins) lines[lines.length - 1] = `${prev} ${line}`;
+    else lines.push(line);
+  }
+  return lines.join('\n');
 }
 
 function scriptsPage() {
@@ -189,7 +212,7 @@ function scriptsPage() {
     `\n## ${title}\n\n${intro}\n` +
     entries.map(([file, header]) => `\n### \`${file}\`\n\n\`\`\`text\n${header ?? '(pas d’en-tête)'}\n\`\`\`\n`).join('');
   let body =
-    "L'en-tête de chaque script, tel qu'il est dans le code : usage, options et sorties. Les scripts se lancent avec Node 18 ou plus, sans dépendance, depuis la racine du dépôt qui contient les specs (`node <dossier du skill>/scripts/build.mjs specs/ui`), ou de l'application pour `design-system`. Les agents les appellent d'eux-mêmes ; cette page sert à les lancer à la main ou en CI.\n";
+    "L'en-tête de chaque script, tiré du code : usage, options et sorties. Les scripts se lancent avec Node 18 ou plus, sans dépendance, depuis la racine du dépôt qui contient les specs (`node <dossier du skill>/scripts/build.mjs specs/ui`), ou de l'application pour `design-system`. Les agents les appellent d'eux-mêmes ; cette page sert à les lancer à la main ou en CI.\n";
   for (const skill of skills) {
     const dir = join(ROOT, 'skills', skill, 'scripts');
     if (!existsSync(dir)) continue;

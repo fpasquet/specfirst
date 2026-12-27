@@ -16,8 +16,13 @@ const docs = defineDocs({
     mdxOptions: applyMdxPreset({
       // Blocs ```mermaid rendus en schémas (components/mermaid.tsx)
       remarkPlugins: [remarkMdxMermaid],
-      // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code
-      rehypeCodeOptions: { fallbackLanguage: 'text', themes: { light: 'github-light-high-contrast', dark: 'github-dark' } },
+      // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code.
+      // La classe language-… permet de revenir à la ligne dans les blocs de texte (en-têtes des scripts), pas dans le code
+      rehypeCodeOptions: {
+        fallbackLanguage: 'text',
+        addLanguageClass: true,
+        themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
+      },
     }),
   },
   meta: {

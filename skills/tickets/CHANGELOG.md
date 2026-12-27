@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.4.0 · 27/12/2026
+
+- Nouveau mode « Traiter les remarques d'une revue » (`livraison.md` §6) : lit les fils non résolus de la PR, vérifie chaque remarque sur le code et la classe avec sa preuve (à corriger, à discuter, déjà traitée, hors du ticket), fait valider le tableau avant de coder, corrige test d'abord, relance la recette et les contrôles, puis répond à chaque fil après accord. Il ne résout jamais un fil. `outils.md` dit où lire et comment répondre sur GitHub et GitLab. La rétro passe au §7.
+
 ## 3.3.0 · 27/12/2026
 
 - Finir suit le workflow du ticket quand le dépôt en déclare (`docs/workflows.md`, skill `governance`) : analyses avant le plan, implémentations de plus, vérifications en parallèle, chacune dans un contexte neuf avec son rôle. Recette critère par critère : Validé, Non validé ou Non vérifiable, avec sa preuve (`livraison.md` §3). Remarques « À corriger » ou « À discuter », corrections manuelles ou en 1 ou 2 tours automatiques, PR en brouillon avec une section « Reste pour une personne » (§5) ; la PR ne sort du brouillon que si le workflow le prévoit et que plus rien n'est à corriger, et aucun agent n'approuve ni ne fusionne. La rétro passe au §6.

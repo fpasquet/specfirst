@@ -60,6 +60,7 @@
     { "prompt": "J'ai fini le #42 : vérifie les critères et ouvre la PR.", "expected": "tickets" },
     { "prompt": "Trie les cartes Trello du backlog qui n'ont pas d'étiquette.", "expected": "tickets" },
     { "prompt": "Fais la recette d'ENG-212 critère par critère, avec la preuve de chacun, avant d'ouvrir la PR.", "expected": "tickets", "note": "recette par critère" },
+    { "prompt": "Camille a laissé des commentaires sur ma PR #87, traite-les et réponds sur chaque fil.", "expected": "tickets", "note": "remarques d'une revue" },
     { "prompt": "Avant d'attaquer ENG-140, lis les specs et pose-moi tes questions, je valide ton plan ensuite.", "expected": "tickets", "note": "préparer un ticket (livraison.md §1)" },
     { "prompt": "Vérifie que ma branche n'a désactivé aucun test ni masqué d'erreur avant que j'ouvre la PR.", "expected": "tickets", "note": "verify.mjs" },
     { "prompt": "Fais la rétro de la PR #63 : qu'est-ce que la revue a vu que nos contrôles ont raté ?", "expected": "tickets", "note": "proche de governance : la rétro propose des apprentissages, sans rien écrire" },

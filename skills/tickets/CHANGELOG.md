@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.3.0 · 27/12/2026
+
+- Finir suit le workflow du ticket quand le dépôt en déclare (`docs/workflows.md`, skill `governance`) : analyses avant le plan, implémentations de plus, vérifications en parallèle, chacune dans un contexte neuf avec son rôle. Recette critère par critère : Validé, Non validé ou Non vérifiable, avec sa preuve (`livraison.md` §3). Remarques « À corriger » ou « À discuter », corrections manuelles ou en 1 ou 2 tours automatiques, PR en brouillon avec une section « Reste pour une personne » (§5) ; la PR ne sort du brouillon que si le workflow le prévoit et que plus rien n'est à corriger, et aucun agent n'approuve ni ne fusionne. La rétro passe au §6.
+
 ## 3.2.1 · 26/12/2026
 
 - Développer (`livraison.md` §2) : une règle qui a des exemples a un test par exemple, ou un scénario Gherkin tiré par `scenarios.mjs` du skill `ui-specs`.

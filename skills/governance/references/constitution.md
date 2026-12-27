@@ -41,6 +41,7 @@ Les deux définitions s'écrivent dans la constitution, reliées aux identifiant
 | Ni test désactivé ou supprimé, ni assertion perdue, ni `TODO`, ni erreur masquée | `verify.mjs --strict` (`tickets`) |
 | Les specs des écrans relues face au code, dans un contexte neuf | tableau de la relecture (`tickets`, `livraison.md` §4) |
 | Décision prise en codant → ADR proposée ; piège découvert → apprentissage | relecture de la PR |
+| Apprentissage lu qui a tenu → confirmé ; contredit → corrigé ; sinon « rien pour les apprentissages » | `learnings.mjs --confirm` (`registres.md` §4) |
 | Statut des écrans livrés proposé dans les specs | `status.mjs --set e2=done` (`ui-specs`) |
 
 Le **workflow** du ticket (qui analyse, qui vérifie, corrections, fin) n'est pas dans la constitution : il est dans `docs/workflows.md`, que la section « Terminé » cite (`workflows.md`).

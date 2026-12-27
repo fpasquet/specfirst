@@ -3,7 +3,7 @@
  * Partie mécanique de l'audit de la gouvernance (references/audit.md) : constitution, fichiers de règles, registres.
  * La relecture (règles périmées ou contradictoires, apprentissages devenus faux) reste à faire : le rapport la rappelle.
  *
- * Usage : node audit.mjs [<dépôt>] [--learnings docs/learnings] [--stale-days 60] [--strict] [--json]
+ * Usage : node audit.mjs [<dépôt>] [--learnings docs/learnings] [--stale-days 60] [--verify-days 180] [--strict] [--json]
  *         node audit.mjs [<dépôt>] --record        (inscrit la date du jour dans « Dernier audit » de docs/gouvernance.md)
  *
  * Problèmes (code de sortie 1 avec --strict, pour la CI) :
@@ -18,6 +18,7 @@
  *   - CLAUDE.md à côté d'un AGENTS.md sans y renvoyer : deux consignes qui divergeront ;
  *   - apprentissage revenu une deuxième fois sans être devenu une règle ;
  *   - registre (apprentissages, décisions) sans nouvelle entrée depuis --stale-days jours (60 par défaut) ;
+ *   - apprentissage ni écrit ni vérifié (« Vérifié le », learnings.mjs --confirm) depuis --verify-days jours (180) ;
  *   - dernier audit (docs/gouvernance.md) il y a plus de 35 jours.
  * Notes : pas de CODEOWNERS, ou un CODEOWNERS qui ne donne pas de responsable aux fichiers qui cadrent les agents
  * (constitution, guide, workflows et rôles, réglages de .claude/, décisions, CI, CODEOWNERS lui-même).
@@ -34,6 +35,7 @@ const start = resolve(args[0] && !args[0].startsWith('--') ? args[0] : '.');
 const root = repoRoot(start) ?? start;
 const now = today(valueOf('--today'));
 const staleDays = Number(valueOf('--stale-days') ?? 60);
+const verifyDays = Number(valueOf('--verify-days') ?? 180);
 const AUDIT_EVERY = 35;
 const GUIDE = 'docs/gouvernance.md';
 const LAST_AUDIT = /^(.*\*\*Dernier audit\*\* *: *)(.*?) *$/m;
@@ -115,6 +117,13 @@ else {
   const cited = citations(root, files, learningsDir);
   for (const [id, at] of cited) if (!register.byId.has(id)) problems.push(`${id} is cited but not in ${where} (${at.slice(0, 3).join(', ')}${at.length > 3 ? ', …' : ''})`);
   for (const l of repeatedWithoutRule(learnings)) alarms.push(`${l.id} · ${l.title}: repeated on ${l.repeated}, not yet a rule (two-error rule)`);
+  // Un apprentissage que personne n'a revu depuis longtemps peut être devenu faux : vérifié le, sinon écrit le
+  const unverified = learnings
+    .filter((l) => l.id)
+    .map((l) => ({ id: l.id, since: [parseDate(l.verified), parseDate(l.date)].filter(Boolean).sort((a, b) => b - a)[0] }))
+    .filter((l) => l.since && daysBetween(l.since, now) > verifyDays);
+  if (unverified.length)
+    alarms.push(`${unverified.length} learning(s) not verified for more than ${verifyDays} days (${unverified.slice(0, 5).map((l) => `${l.id}, ${showDate(l.since)}`).join('; ')}${unverified.length > 5 ? '; …' : ''}): reread them, learnings.mjs --confirm the ones that still hold, correct or prune the others`);
   const dates = learnings.map((l) => parseDate(l.date)).filter(Boolean);
   const last = dates.length ? new Date(Math.max(...dates)) : null;
   summary.push(`Learnings: ${learnings.length} in ${where}${last ? `, last on ${showDate(last)}` : ''}, ${cited.size} cited in the repository.`);

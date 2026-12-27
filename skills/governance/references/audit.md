@@ -11,7 +11,7 @@ node <skill>/scripts/audit.mjs
 | Niveau | Ce qui est signalé |
 |---|---|
 | Problème | aucune constitution ; gabarit non rempli ou lien cassé dans un fichier de règles ; registre des apprentissages incohérent ; apprentissage cité mais inconnu ; workflow mal formé (`workflows.md`) ; gabarit non rempli dans `CODEOWNERS` |
-| Signal d'alarme | constitution de plus de 150 lignes, règles d'un dossier de plus de 100 lignes ; pas de « Prêt » ou de « Terminé » ; `CLAUDE.md` qui ne renvoie pas à l'`AGENTS.md` voisin ; apprentissage répété sans règle ; registre sans nouvelle entrée depuis 60 jours (`--stale-days`) ; dernier audit il y a plus de 35 jours |
+| Signal d'alarme | constitution de plus de 150 lignes, règles d'un dossier de plus de 100 lignes ; pas de « Prêt » ou de « Terminé » ; `CLAUDE.md` qui ne renvoie pas à l'`AGENTS.md` voisin ; apprentissage répété sans règle ; registre sans nouvelle entrée depuis 60 jours (`--stale-days`) ; apprentissage ni écrit ni vérifié depuis 180 jours (`--verify-days`) ; dernier audit il y a plus de 35 jours |
 | Note | constitution de plus de 100 lignes, trous dans la numérotation, apprentissage sans « Où vérifier », registre ou guide encore absent ; rôle qu'aucun workflow n'utilise, rôle sans lien dans `.claude/agents/` ; pas de `CODEOWNERS`, ou un fichier qui cadre les agents sans responsable |
 
 `--strict` ne fait échouer la commande que sur un problème : la CI peut la lancer à chaque PR. Les signaux d'alarme se traitent à l'audit.
@@ -24,7 +24,7 @@ Ce qu'aucun script ne voit, et que l'agent prépare pour l'équipe :
 2. **Contradictions** : deux règles sur le même sujet, dans la constitution et un dossier, ou dans deux dossiers. Trancher dans une PR.
 3. **Doublons d'outils** : une règle que le linter, les types ou la CI font déjà respecter se retire.
 4. **Règles ignorées** : un apprentissage devenu règle qui revient encore (`Répétée le` récent) ; la reformuler ou la confier à un outil.
-5. **Apprentissages devenus faux** : les relire depuis l'index, domaine par domaine ; les élaguer (`registres.md` §4).
+5. **Apprentissages devenus faux** : d'abord ceux que l'audit dit non vérifiés depuis longtemps, puis l'index, domaine par domaine. Chacun se confirme (`learnings.mjs --confirm`), se corrige ou s'élague (`registres.md` §4).
 6. **Workflows et rôles** : une vérification qui ne trouve jamais rien se retire ; une remarque que la revue des personnes trouve souvent, et qu'aucun rôle ne voit, mérite une consigne de rôle ou un nouveau relecteur (les rétros des PR le disent, skill `tickets`).
 7. **Registres muets** : s'il n'y a eu ni apprentissage ni décision depuis deux mois alors que les PR continuent, les PR ne les écrivent plus. En parler.
 

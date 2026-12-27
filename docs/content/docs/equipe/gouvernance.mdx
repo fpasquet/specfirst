@@ -144,6 +144,17 @@ node <skill>/scripts/learnings.mjs --new "Le total des remises s'arrondit ligne 
 
 Le registre a un index, réécrit par le script, que l'on lit avant de reprendre un sujet. Un numéro ne sert qu'une fois : un apprentissage devenu faux se retire à l'audit, sans que son numéro soit réattribué.
 
+Un apprentissage dit ce qui était vrai quand il s'est écrit ; le code change ensuite. À la fin d'un ticket qui en a lu, chacun reçoit une issue dans la PR :
+
+| Issue | Ce qui se fait |
+|---|---|
+| Il a tenu | `learnings.mjs --confirm LRN-007` inscrit « Vérifié le » à la date du jour |
+| Le ticket le contredit | sa leçon se corrige dans la PR, puis il se confirme |
+| Un piège nouveau | un nouvel apprentissage |
+| Rien de tout cela | « rien pour les apprentissages » |
+
+L'audit signale un apprentissage ni écrit ni vérifié depuis 180 jours : on le relit, puis on le confirme, le corrige ou le retire.
+
 ## La règle des deux erreurs
 
 Une constitution gonfle vite quand chaque incident ajoute une règle. La règle des deux erreurs l'en empêche : une règle ne s'ajoute que si la même erreur est arrivée deux fois.
@@ -172,7 +183,7 @@ Trente minutes en équipe, une fois par mois. `audit.mjs` fait la partie mécani
 | Niveau | Exemples |
 |---|---|
 | Problème | aucune constitution, gabarit non rempli, lien cassé, apprentissage cité mais inconnu |
-| Signal d'alarme | constitution de plus de 150 lignes, prêt ou terminé absents, `CLAUDE.md` qui diverge d'`AGENTS.md`, apprentissage répété sans règle, registre sans nouvelle entrée depuis deux mois, dernier audit il y a plus de 35 jours |
+| Signal d'alarme | constitution de plus de 150 lignes, prêt ou terminé absents, `CLAUDE.md` qui diverge d'`AGENTS.md`, apprentissage répété sans règle, registre sans nouvelle entrée depuis deux mois, dernier audit il y a plus de 35 jours, apprentissage que personne n'a vérifié depuis 180 jours |
 | Note | pas de `CODEOWNERS`, ou un fichier qui cadre les agents sans responsable |
 
 **Les fichiers qui cadrent les agents** (constitution, workflows, rôles, réglages de `.claude/`, décisions, CI) ont un responsable dans `CODEOWNERS` (gabarit `templates/CODEOWNERS`), avec la règle de branche qui exige sa relecture : sans cela, un agent peut modifier, dans la PR même, les règles qu'elle doit respecter. De même, `decisions.mjs --base origin/main` rappelle une décision passée à « acceptée » sur la branche : seule une personne accepte.

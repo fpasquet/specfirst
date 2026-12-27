@@ -103,6 +103,7 @@ export function readLearnings(dir) {
         date: field(text, 'Date'),
         domain: field(text, 'Domaine'),
         repeated: field(text, 'Répétée le'),
+        verified: field(text, 'Vérifié le'),
         rule: field(text, 'Règle')?.replace(/^`|`$/g, '') ?? null,
         placeholders: (text.match(/\{\{[^}]*\}\}/g) ?? []).length,
         sections,
@@ -135,6 +136,7 @@ export function registerProblems(learnings, { root, where = LEARNINGS_DIR } = {}
   for (const l of byId.values()) {
     if (!parseDate(l.date)) problems.push(`${l.id}: date "${l.date ?? ''}" is not written JJ/MM/AAAA`);
     if (l.repeated && !parseDate(l.repeated)) problems.push(`${l.id}: "Répétée le" "${l.repeated}" is not written JJ/MM/AAAA`);
+    if (l.verified && !parseDate(l.verified)) problems.push(`${l.id}: "Vérifié le" "${l.verified}" is not written JJ/MM/AAAA`);
     if (!l.domain) notes.push(`${l.id}: no domain (- **Domaine** : …), the index groups nothing for it`);
     const missing = REQUIRED.filter((name) => !l.sections.get(name));
     if (missing.length) problems.push(`${l.id}: missing or empty section(s): ${missing.join(', ')}`);

@@ -53,6 +53,7 @@ Avant de demander une revue, en suivant le workflow du ticket (`docs/workflows.m
 - ni test désactivé ou supprimé, ni `TODO`, ni erreur masquée dans ce qui est livré (`verify.mjs --strict`, skill `tickets`) ;
 - les specs des écrans relues face au code dans un contexte neuf, et chaque écart corrigé ou tranché ;
 - une décision prise en codant est une ADR proposée dans la PR ; un piège découvert, un apprentissage (`LRN`) dans la PR ;
+- un apprentissage lu qui a tenu se confirme (`learnings.mjs --confirm`), un apprentissage contredit se corrige ; sinon la PR dit « rien pour les apprentissages » ;
 - le statut des écrans livrés est proposé dans les specs (`status.mjs --set e2=done`), dans la même PR.
 
 ## Gouvernance

@@ -19,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "3.6.0"
+  version: "3.7.0"
 ---
 
 # Tickets
@@ -167,7 +167,7 @@ Avec un workflow, ses rôles tiennent les étapes 1, 2, 6 et 7 (implémentations
 6. **Vérifications**, chacune dans un contexte neuf, avec seulement ce que son rôle dit recevoir : celles du workflow que déclenche le diff (`workflows.mjs --labels <étiquettes> --diff`), en parallèle si l'agent lance des sous-agents, sinon l'une après l'autre en nouvelles sessions ; sans workflow, pour un ticket tiré des specs, la relecture des specs face au code (`references/livraison.md` §4), puis le sous-agent de relecture que déclarent les consignes du dépôt. Reprendre leurs tableaux tels quels. Chaque remarque est **À corriger** ou **À discuter**.
 7. **Corrections** (`references/livraison.md` §5) : manuelles par défaut, la personne choisit ce qui se corrige ; automatiques si le workflow le dit : les remarques « À corriger » et les critères « Non validé » repartent au développeur, sur la même branche, puis la recette et les vérifications repassent, pour le nombre de tours du workflow (2 au plus). Ce qui reste ensuite revient à la personne, comme tout « À discuter » et tout « Non vérifiable ».
 8. **Statut des écrans**, si les specs suivent l'implémentation : le proposer d'après le tableau de la relecture (`done`, `change`, ou `gap` avec une note) ; pour `done` (`status.mjs <projet>/ui --set e2=done`), commité dans la même PR ; depuis un dépôt de specs, ou si l'équipe sépare specs et code, dans une PR de specs qui cite celle du code.
-9. **Rédiger la PR** à partir du modèle du dépôt : chaque section remplie, cases cochées seulement pour ce qui a été fait, le tableau de la recette, et une section **« Reste pour une personne »** : remarques à discuter, critères non vérifiables, ce qui reste à corriger après les tours automatiques, réponses par défaut retenues sans confirmation (« Rien » s'il ne reste rien). Ticket cité comme l'outil le relie (`outils.md`) : de façon à le fermer s'il est entièrement traité, en simple référence sinon. Titre selon les conventions du dépôt.
+9. **Rédiger la PR** à partir du modèle du dépôt : chaque section remplie, cases cochées seulement pour ce qui a été fait, le tableau de la recette, une ligne **Apprentissages** (confirmé avec `learnings.mjs --confirm`, corrigé, nouveau, ou « rien pour les apprentissages », skill `governance`), et une section **« Reste pour une personne »** : remarques à discuter, critères non vérifiables, ce qui reste à corriger après les tours automatiques, réponses par défaut retenues sans confirmation (« Rien » s'il ne reste rien). Ticket cité comme l'outil le relie (`outils.md`) : de façon à le fermer s'il est entièrement traité, en simple référence sinon. Titre selon les conventions du dépôt.
 10. **Avec l'accord de la personne** : pousser, ouvrir la PR en brouillon, puis passer le ticket en revue. La PR ne sort du brouillon que si la fin du workflow est « prête pour revue », que plus rien n'est « À corriger » ni « Non validé » et que les contrôles passent. Aucun agent n'approuve ni ne fusionne une PR.
 
 ## Traiter les remarques d'une revue

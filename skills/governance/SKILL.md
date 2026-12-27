@@ -18,7 +18,7 @@ compatibility: >-
   vivent dans AGENTS.md, que les autres noms de fichier (CLAUDE.md…) importent ou relient.
 metadata:
   author: fpasquet
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Gouvernance d'un dépôt développé avec des agents
@@ -97,6 +97,8 @@ node <skill>/scripts/learnings.mjs --new "Titre court" --domain <domaine>
 
 Remplir Contexte, Leçon et Où vérifier (`references/registres.md` §1), en citant les identifiants en jeu, puis relancer `learnings.mjs` : l'index se réécrit, les incohérences et les citations inconnues sortent. L'apprentissage se commite dans la PR qui l'a découvert. Une correction ponctuelle qui ne reviendra pas ne s'écrit nulle part.
 
+**À la fin d'un ticket qui en a lu**, chaque apprentissage du domaine a une issue dans la PR (`references/registres.md` §4) : il a tenu, `learnings.mjs --confirm LRN-007` ; le ticket le contredit, le corriger puis le confirmer ; un piège nouveau, `--new` ; sinon « rien pour les apprentissages ». `audit.mjs` signale ceux que personne n'a vérifiés depuis 180 jours.
+
 ## La règle des deux erreurs
 
 Une règle ne s'ajoute que si la même erreur est arrivée deux fois (`references/registres.md` §3) :
@@ -133,7 +135,7 @@ Une fois par mois, ou quand `audit.mjs` signale que le dernier audit date de plu
 | `templates/CODEOWNERS` | Responsables des fichiers qui cadrent les agents, relus avant toute fusion |
 | `templates/agents/` | Rôles : `analyste`, `developpeur-acceptation`, `developpeur`, `relecteur-specs`, `relecteur-decisions`, `relecteur-donnees`, `testeur`, `relecteur-securite` |
 | `templates/gouvernance.md` | Guide de l'équipe : où sont les règles, registres, deux erreurs, audit, signaux |
-| `scripts/learnings.mjs` | Nouvel apprentissage (`--new`), erreur répétée (`--repeat`), index et contrôles du registre |
+| `scripts/learnings.mjs` | Nouvel apprentissage (`--new`), erreur répétée (`--repeat`), apprentissage qui tient (`--confirm`), index et contrôles du registre |
 | `scripts/audit.mjs` | Partie automatique de l'audit ; `--record` date l'audit |
 | `scripts/workflows.mjs` | Contrôle des workflows ; `--labels` donne le workflow d'un ticket, étape par étape ; `--diff`, les vérifications que déclenche son diff |
 | `scripts/flows.mjs` | Lecture et contrôle de `docs/workflows.md` et des sections « ## Quand » des rôles, partagés par `workflows.mjs` et `audit.mjs` |

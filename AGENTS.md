@@ -96,6 +96,16 @@ Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scri
 
 `evals/declenchement.json` associe des demandes au skill qui doit se déclencher (`null` : aucun). Il s'utilise à la main, avec un agent qui ne voit que les descriptions des skills, après toute modification d'une `description` : un cas qui change de skill est une régression. Un nouveau skill y entre avec au moins cinq cas, dont certains proches des skills voisins.
 
+## Versions du dépôt
+
+Chaque skill a sa version (invariant 5). Le dépôt a aussi la sienne, pour épingler un ensemble de skills qui vont ensemble (`npx skills add fpasquet/specfirst#v1.0.0 …`) : un tag `vX.Y.Z` posé sur un commit de `main`, et sa release GitHub, qui donne la version de chaque skill et ce qui a changé depuis la release précédente.
+
+- **Majeure** : un skill retiré ou renommé, la version majeure d'un skill, ou un format de projet (`schemas/`) qui change de façon incompatible.
+- **Mineure** : un skill ajouté, ou la version mineure d'un skill.
+- **Correctif** : seulement des correctifs de skills, ou un changement hors des skills (documentation, outillage).
+
+Un tag publié ne se déplace jamais : une erreur se corrige par une nouvelle version. Une release se publie à la demande du propriétaire du dépôt, jamais à chaque fusion.
+
 ## Commits, branches et PR
 
 - **[Conventional Commits](https://www.conventionalcommits.org/)**, en anglais : `type(portée): sujet`, sujet en minuscules, à l'impératif, sans point final. Types de `@commitlint/config-conventional` : `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert`.

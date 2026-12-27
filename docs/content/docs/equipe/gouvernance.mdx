@@ -11,9 +11,10 @@ Quand des agents développent à partir des specs, trois choses décident de la 
 | `<dossier>/AGENTS.md` | Règles d'un dossier (API, base de données, interface), lues quand l'agent y travaille |
 | `CLAUDE.md`, `GEMINI.md`… | Un lien vers l'`AGENTS.md` du même dossier, jamais une deuxième version des règles |
 | `docs/workflows.md` | Les **workflows** : ce qu'un ticket suit une fois pris, et qui tient chaque étape |
-| `docs/agents/<rôle>.md` | Un **rôle** : analyste, développeur, relecteur des specs, testeur, relecteur sécurité |
+| `docs/agents/<rôle>.md` | Un **rôle** : analyste, auteur des tests d'acceptation, développeur, relecteurs (specs, décisions, données, sécurité), testeur |
 | `docs/learnings/LRN-007-<sujet>.md` | Un **apprentissage** : piège découvert, bug surprenant, erreur d'un agent |
 | `docs/gouvernance.md` | Le guide de l'équipe et la date du dernier audit |
+| `.github/CODEOWNERS` | Les **responsables** des fichiers qui cadrent les agents, dont la relecture est exigée avant toute fusion |
 
 Les décisions d'architecture (`ADR-003`) complètent les apprentissages ; elles vivent dans le cahier des charges ([Décisions d'architecture](/docs/methode/decisions)).
 
@@ -25,7 +26,8 @@ Chaque ligne d'`AGENTS.md` coûte du contexte à chaque session, et une règle n
 - les commandes pour installer, lancer et contrôler ;
 - les règles qui ne se devinent pas du code, chacune avec sa raison ;
 - quand un ticket est prêt, et quand il est terminé ;
-- de ne jamais lire, afficher ni committer un secret (`.env*` sauf `.env.example`, clés, jetons).
+- de ne jamais lire, afficher ni committer un secret (`.env*` sauf `.env.example`, clés, jetons), ni en inventer un qui manque ;
+- d'installer sans réécrire le fichier de verrouillage, et comment se reconnaît un commit écrit par un agent.
 
 Ce qu'un linter, les types ou la CI font déjà respecter ne s'y écrit pas : la configuration de l'outil fait foi. Une règle propre à un dossier va dans l'`AGENTS.md` de ce dossier. À la mise en place, chaque convention reprise du dépôt (format des commits, sections de la PR, nom des branches) cite le fichier d'où elle vient.
 
@@ -41,8 +43,10 @@ flowchart LR
     P1["Écran E2 et règles RF cités"]
     P2["Aucun point ouvert bloquant"]
     P3["Décisions ADR acceptées"]
-    P4["Apprentissages du domaine lus"]
-    P1 ~~~ P2 ~~~ P3 ~~~ P4
+    P4["Chaque critère :<br/>comment le vérifier"]
+    P5["Contrat d'API et<br/>déploiement dits"]
+    P6["Apprentissages du domaine lus"]
+    P1 ~~~ P2 ~~~ P3 ~~~ P4 ~~~ P5 ~~~ P6
   end
   subgraph Termine["Terminé"]
     direction TB
@@ -57,6 +61,8 @@ flowchart LR
   end
   Pret --> D["Développement"] --> Termine --> R["Revue par une personne"]
 ```
+
+Un ticket prêt dit aussi s'il change un **contrat d'API** (aucun, ajout, dépréciation ou rupture, avec les consommateurs touchés) et ce que demande son **déploiement** (variable, secret, migration, ou « aucun ») : ce qui casse un client ou bloque une mise en production se voit avant le code, pas à la revue.
 
 Le skill `tickets` suit ces deux listes pour prendre et finir un ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets#préparer-avant-de-coder)). Chaque équipe les adapte : sans specs UI, pas de `trace.mjs` ; une relecture de sécurité pour l'authentification, si l'équipe l'exige déjà. Le skill n'ajoute rien que l'équipe ne fera pas.
 
@@ -167,6 +173,9 @@ Trente minutes en équipe, une fois par mois. `audit.mjs` fait la partie mécani
 |---|---|
 | Problème | aucune constitution, gabarit non rempli, lien cassé, apprentissage cité mais inconnu |
 | Signal d'alarme | constitution de plus de 150 lignes, prêt ou terminé absents, `CLAUDE.md` qui diverge d'`AGENTS.md`, apprentissage répété sans règle, registre sans nouvelle entrée depuis deux mois, dernier audit il y a plus de 35 jours |
+| Note | pas de `CODEOWNERS`, ou un fichier qui cadre les agents sans responsable |
+
+**Les fichiers qui cadrent les agents** (constitution, workflows, rôles, réglages de `.claude/`, décisions, CI) ont un responsable dans `CODEOWNERS` (gabarit `templates/CODEOWNERS`), avec la règle de branche qui exige sa relecture : sans cela, un agent peut modifier, dans la PR même, les règles qu'elle doit respecter. De même, `decisions.mjs --base origin/main` rappelle une décision passée à « acceptée » sur la branche : seule une personne accepte.
 
 L'équipe relit ensuite ce qu'aucun script ne voit : les règles qui ne correspondent plus au code, celles qui se contredisent, celles qu'un outil fait déjà respecter, les apprentissages devenus faux. Les changements passent par une PR relue ; `audit.mjs --record` date l'audit.
 

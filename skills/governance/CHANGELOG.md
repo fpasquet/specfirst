@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.4.0 · 27/12/2026
+
+- Cadrage et protection. La définition de prêt du gabarit de constitution demande, pour chaque critère, comment il se vérifie, et dit le contrat d'API touché (aucun, ajout, dépréciation, rupture) et ce que demande le déploiement. « Comment travailler » ajoute : installer sans réécrire le fichier de verrouillage, ne jamais inventer un secret qui manque, reconnaître un commit écrit par un agent. Nouveau gabarit `templates/CODEOWNERS` pour les fichiers qui cadrent les agents (constitution, guide, workflows, rôles, `.claude/`, décisions, CI) ; `audit.mjs` note son absence ou un fichier sans responsable (sections GitLab comprises), et signale ses `{{…}}` non remplis. `relecteur-decisions` signale une décision acceptée sur la branche même.
+
 ## 0.3.0 · 27/12/2026
 
 - Tests d'acceptation figés et relectures ciblées. Nouveaux rôles : `developpeur-acceptation`, première implémentation, écrit les tests d'acceptation à partir des seuls critères du ticket, vérifie qu'ils échouent et les commite avec la ligne de fin `Acceptance-Tests: frozen` ; `relecteur-decisions` rend un verdict par décision acceptée (respectée, enfreinte, non concernée, à vérifier) ; `relecteur-donnees` relit migrations, index et transactions. `relecteur-specs` vérifie aussi le périmètre (tout le ticket, rien d'autre, verdict « hors ticket »), et chaque relecteur reste sur son angle, avec peu de remarques justes, chacune liée à une ligne du diff. Une section « ## Quand » dans un rôle de vérification liste les chemins qui le déclenchent : `workflows.mjs --diff` dit quelles vérifications passer, `workflows.mjs` et `audit.mjs` refusent une section sans chemin ou hors des vérifications. Le workflow Standard commence par les tests figés et relit specs, décisions et données.

@@ -18,7 +18,7 @@ compatibility: >-
   vivent dans AGENTS.md, que les autres noms de fichier (CLAUDE.md…) importent ou relient.
 metadata:
   author: fpasquet
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Gouvernance d'un dépôt développé avec des agents
@@ -72,8 +72,9 @@ Suivre `references/constitution.md` §4 :
 1. **Lire le dépôt** et ses consignes existantes ; garder ce qui tient.
 2. **Proposer** la constitution remplie (`templates/constitution.md`), les règles de dossier qui se justifient déjà, le guide `docs/gouvernance.md`. Montrer ce qui sort d'un fichier existant, et pourquoi (règle qu'un outil fait déjà respecter, règle périmée, doublon).
 3. **Prêt et terminé** reprennent les identifiants et les contrôles des specs quand le projet en a (`constitution.md` §3) ; sinon, seulement ce que l'équipe exige déjà. Ne rien inventer qu'elle ne fera pas.
-4. **Écrire après accord**, dans une PR relue par une personne. Le registre des apprentissages naît au premier piège.
-5. **Contrôler** : `node <skill>/scripts/audit.mjs` ne signale aucun problème.
+4. **Protéger ce qui cadre les agents** : un `CODEOWNERS` (`templates/CODEOWNERS`) donne un responsable à la constitution, aux workflows, aux rôles, aux décisions et à la CI, pour qu'un agent ne change pas seul les règles qu'il suit.
+5. **Écrire après accord**, dans une PR relue par une personne. Le registre des apprentissages naît au premier piège.
+6. **Contrôler** : `node <skill>/scripts/audit.mjs` ne signale aucun problème.
 
 ## Workflows et rôles
 
@@ -129,6 +130,7 @@ Une fois par mois, ou quand `audit.mjs` signale que le dernier audit date de plu
 | `templates/learning.md` | Gabarit d'un apprentissage |
 | `references/workflows.md` | Cadre en cinq temps, aiguillage, rôles et leurs droits, remarques et corrections, fin, mise en place |
 | `templates/workflows.md` | Gabarit de `docs/workflows.md` : Standard, Bug, Sécurité |
+| `templates/CODEOWNERS` | Responsables des fichiers qui cadrent les agents, relus avant toute fusion |
 | `templates/agents/` | Rôles : `analyste`, `developpeur-acceptation`, `developpeur`, `relecteur-specs`, `relecteur-decisions`, `relecteur-donnees`, `testeur`, `relecteur-securite` |
 | `templates/gouvernance.md` | Guide de l'équipe : où sont les règles, registres, deux erreurs, audit, signaux |
 | `scripts/learnings.mjs` | Nouvel apprentissage (`--new`), erreur répétée (`--repeat`), index et contrôles du registre |

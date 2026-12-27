@@ -10,7 +10,8 @@
  *   - aucune constitution (AGENTS.md, sinon CLAUDE.md, à la racine) ;
  *   - gabarit non rempli ({{…}}) ou lien relatif cassé dans un fichier de règles (AGENTS.md, CLAUDE.md, GEMINI.md) ;
  *   - registre des apprentissages incohérent, ou apprentissage cité mais absent du registre ;
- *   - workflow mal formé dans docs/workflows.md (mêmes contrôles que workflows.mjs).
+ *   - workflow mal formé dans docs/workflows.md (mêmes contrôles que workflows.mjs) ;
+ *   - gabarit non rempli ({{…}}) dans CODEOWNERS.
  * Signaux d'alarme (jamais bloquants) :
  *   - constitution de plus de 150 lignes, fichier de règles d'un dossier de plus de 100 lignes ;
  *   - pas de définition de prêt ou de terminé dans la constitution ;
@@ -18,11 +19,13 @@
  *   - apprentissage revenu une deuxième fois sans être devenu une règle ;
  *   - registre (apprentissages, décisions) sans nouvelle entrée depuis --stale-days jours (60 par défaut) ;
  *   - dernier audit (docs/gouvernance.md) il y a plus de 35 jours.
+ * Notes : pas de CODEOWNERS, ou un CODEOWNERS qui ne donne pas de responsable aux fichiers qui cadrent les agents
+ * (constitution, guide, workflows et rôles, réglages de .claude/, décisions, CI, CODEOWNERS lui-même).
  * --today JJ/MM/AAAA remplace la date du jour (tests).
  */
 import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { checkWorkflows, readClaudeAgents, readConditions, readRoles, readWorkflows, WORKFLOWS_FILE } from './flows.mjs';
+import { AGENTS_DIR, checkWorkflows, globToRegExp, readClaudeAgents, readConditions, readRoles, readWorkflows, WORKFLOWS_FILE } from './flows.mjs';
 import { citations, daysBetween, decisionRegisters, findLearningsDir, parseDate, posix, readLearnings, registerProblems, repeatedWithoutRule, repoFiles, repoRoot, showDate, today } from './registers.mjs';
 
 const args = process.argv.slice(2);
@@ -133,6 +136,45 @@ if (workflows) {
   problems.push(...checked.problems);
   notes.push(...checked.notes);
   summary.push(`Workflows: ${workflows.length} in ${WORKFLOWS_FILE}, ${roles.size} role(s) (workflows.mjs --labels gives the one of a ticket).`);
+}
+
+// ---------- Responsables des fichiers qui cadrent les agents (CODEOWNERS) ----------
+/** Règles d'un CODEOWNERS : [{ re, owners }] ; une section GitLab ([Nom] @équipe) donne ses responsables par défaut. */
+function codeOwners(text) {
+  const rules = [];
+  let defaults = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/(^|\s)#.*$/, '').trim();
+    if (!line) continue;
+    const section = line.match(/^\^?\[[^\]]+\](?:\[\d+\])?\s*(.*)$/);
+    if (section) defaults = section[1].split(/\s+/).filter(Boolean);
+    else {
+      const [pattern, ...owners] = line.split(/\s+/);
+      rules.push({ re: globToRegExp(pattern), owners: owners.length ? owners : defaults });
+    }
+  }
+  return rules;
+}
+const ownersFile = ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS', '.gitlab/CODEOWNERS'].find((f) => existsSync(join(root, f)));
+const framing = new Map(); // ce qui cadre les agents → ses fichiers
+const frame = (label, list) => list.length && framing.set(label, list);
+for (const f of files.filter((f) => /^(AGENTS|CLAUDE|GEMINI)\.md$/.test(f) || f === GUIDE || f === WORKFLOWS_FILE)) frame(f, [f]);
+frame(`${AGENTS_DIR}/`, files.filter((f) => f.startsWith(`${AGENTS_DIR}/`)));
+frame('.claude/settings.json', ['.claude/settings.json'].filter((f) => existsSync(join(root, f))));
+for (const d of decisions) frame(`${d.dir}/`, files.filter((f) => f.startsWith(`${d.dir}/`)));
+frame('.github/workflows/', files.filter((f) => f.startsWith('.github/workflows/')));
+frame('.gitlab-ci.yml', files.filter((f) => f === '.gitlab-ci.yml'));
+if (ownersFile) frame(ownersFile, [ownersFile]);
+if (!ownersFile) {
+  if (framing.size) notes.push(`no CODEOWNERS: the files that frame the agents (${[...framing.keys()].slice(0, 4).join(', ')}${framing.size > 4 ? ', …' : ''}) can change without a review by the team; templates/CODEOWNERS lists them, with the branch rule that requires that review`);
+} else {
+  const text = read(ownersFile);
+  if (/\{\{[^}]*\}\}/.test(text)) problems.push(`${ownersFile}: template placeholder(s) {{…}} left, write the team or the people who own these files`);
+  const rules = codeOwners(text);
+  const owned = (file) => Boolean(rules.filter((r) => r.re.test(file)).at(-1)?.owners.length);
+  const loose = [...framing].filter(([, list]) => !list.every(owned)).map(([label]) => label);
+  summary.push(`Code owners: ${ownersFile}, ${framing.size - loose.length} of ${framing.size} part(s) that frame the agents owned.`);
+  if (loose.length) notes.push(`${ownersFile} gives no owner to what frames the agents: ${loose.join(', ')}; a change there could merge without the team's review (templates/CODEOWNERS)`);
 }
 
 // ---------- Dernier audit ----------

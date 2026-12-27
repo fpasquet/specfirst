@@ -1,0 +1,16 @@
+# Fichiers qui cadrent les agents : une personne de l'équipe relit chaque changement, même proposé par un agent.
+# À placer dans .github/CODEOWNERS (GitHub) ou .gitlab/CODEOWNERS (GitLab), avec la règle de branche qui exige cette
+# relecture : « Require review from Code Owners » (GitHub), « Code owner approval » (GitLab).
+# Remplacer {{@équipe}} par l'équipe ou les personnes qui tiennent la gouvernance, retirer les lignes sans fichier.
+# Le dernier motif qui correspond l'emporte : garder ces lignes en fin de fichier.
+# Contrôle : node <skill governance>/scripts/audit.mjs
+
+/AGENTS.md                      {{@équipe}}
+/CLAUDE.md                      {{@équipe}}
+/docs/gouvernance.md            {{@équipe}}
+/docs/workflows.md              {{@équipe}}
+/docs/agents/                   {{@équipe}}
+/.claude/                       {{@équipe}}
+/specs/requirements/decisions/  {{@équipe}}
+/.github/workflows/             {{@équipe}}
+/.github/CODEOWNERS             {{@équipe}}

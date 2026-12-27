@@ -287,6 +287,9 @@ test('décisions citées dans le code : inconnue, remplacée, encore proposée ;
   decision(out, 'ADR-001', 'redis', 'File Redis', { status: 'remplacée par ADR-002' });
   decision(out, 'ADR-002', 'file-postgres', 'File dans PostgreSQL', { fields: '- **Remplace** : ADR-001\n' });
   decision(out, 'ADR-003', 'cache', 'Cache des listes', { status: 'proposée' });
+  git(app, 'add', '-A');
+  git(app, 'commit', '-qm', 'registre');
+  const base = git(app, 'rev-parse', 'HEAD').trim();
   writeFileSync(join(app, 'src', 'queue.ts'), '// ADR-002 : la file vit dans PostgreSQL\nexport const queue = 1; // ADR-001\n// ADR-003, ADR-009\n');
   writeFileSync(join(app, 'src', 'notes.md'), 'ADR-007 cité dans du Markdown : ignoré\n');
   const report = run(script('decisions'), [out], { cwd: app });
@@ -302,4 +305,15 @@ test('décisions citées dans le code : inconnue, remplacée, encore proposée ;
   const strict = run(script('decisions'), [out, '--strict'], { cwd: app });
   assert.equal(strict.code, 0, strict.output);
   assert.match(strict.output, /No problem found\./);
+
+  // Une décision acceptée sur la branche se rappelle, sans faire échouer la CI : seule une personne accepte
+  decision(out, 'ADR-004', 'pagination', 'Pagination par curseur');
+  const branch = run(script('decisions'), [out, '--strict', '--base', base], { cwd: app });
+  assert.equal(branch.code, 0, branch.output);
+  assert.match(branch.output, /^NOTE: ADR-003 became accepted on this branch \(proposée at [0-9a-f]{40}\): only a person accepts a decision, the pull request says who did$/m);
+  assert.match(branch.output, /^NOTE: ADR-004 is new and already accepted on this branch: /m);
+  assert.doesNotMatch(branch.output, /ADR-002 (became|is new)/);
+  const json = JSON.parse(run(script('decisions'), [out, '--base', base, '--json'], { cwd: app }).output);
+  assert.deepEqual(json.acceptedOnBranch.map((d) => [d.id, d.before]), [['ADR-003', 'proposée'], ['ADR-004', null]]);
+  assert.match(run(script('decisions'), [out, '--base', 'absente'], { cwd: app }).output, /NOTE: --base absente: no common commit with HEAD \(fetch it first/);
 });

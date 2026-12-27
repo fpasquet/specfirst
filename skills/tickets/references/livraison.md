@@ -8,7 +8,7 @@ Préparer avant de coder, faire la recette et vérifier avant la revue, relire l
 
 Après les vérifications de « Prendre un ticket » (SKILL.md), et avant d'écrire du code :
 
-1. **La définition de prêt** de la constitution, si elle existe : chaque condition vérifiée, ou nommée comme manquante.
+1. **La définition de prêt** de la constitution, si elle existe : chaque condition vérifiée, ou nommée comme manquante. Quand elle les demande, le ticket dit comment se vérifie chaque critère, s'il change un contrat d'API (aucun, ajout, dépréciation, rupture) et ce que demande son déploiement (variable, secret, migration, ou « aucun ») ; ce qui manque devient une question, jamais une supposition.
 2. **Les specs du ticket** : pour chaque écran, sa source MDX (`<projet>/ui/sources/<feature>/NNN-<écran>.mdx`) avec ses règles `RF-…`, ses états et ses annotations ; le ticket n'en est qu'un résumé. Rien d'autre des specs.
 3. **Les décisions** qu'il cite ou que ses écrans appliquent (`ADR-…`) : leur fichier dans `<projet>/requirements/decisions/`. Une décision encore proposée bloque : la signaler.
 4. **Les apprentissages de son domaine** : l'index de `docs/learnings/README.md`, puis les seuls apprentissages du domaine ou des fichiers en jeu.
@@ -117,7 +117,7 @@ Quand une personne a relu la PR, ses remarques disent ce que la vérification n'
    - un apprentissage qui existait mais n'a pas été lu, ou qui n'existait pas ;
    - un contrôle qui aurait pu la voir (test, linter, `verify.mjs`, `trace.mjs`) ;
    - une règle de la constitution ignorée ou manquante.
-3. **Proposer**, en un tableau (remarque, cause, proposition) :
+3. **Proposer**, en un tableau (remarque, cause, proposition), **trois propositions au plus**, chacune appuyée sur un fait de la PR (commentaire, ligne du diff, commit) ; sans fait, pas de proposition, et « rien à proposer » est une rétro valable :
    - un apprentissage (`learnings.mjs --new`), si le piège peut revenir ;
    - la règle des deux erreurs, si l'apprentissage existait déjà (`learnings.mjs --repeat`, skill `governance`) ;
    - un contrôle automatique, plutôt qu'une règle écrite, quand c'est possible ;

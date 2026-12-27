@@ -6,6 +6,7 @@
  * Usage : node learnings.mjs [<dossier>] [--strict] [--json]
  *         node learnings.mjs [<dossier>] --new "Titre" [--domain "Paiement"]
  *         node learnings.mjs [<dossier>] --repeat LRN-007
+ *         node learnings.mjs [<dossier>] --confirm LRN-007
  *
  * <dossier> : docs/learnings par défaut.
  * Sans option : écrit l'index du README.md du dossier (entre ses marques, ou crée le fichier), signale les
@@ -18,6 +19,8 @@
  * --new "Titre" : crée LRN-NNN-<sujet>.md (numéro suivant) depuis templates/learning.md, daté du jour.
  * --repeat LRN-007 : la même erreur est revenue ; inscrit « Répétée le » à la date du jour. La règle qui s'impose
  * s'écrit ensuite dans le fichier de règles du dossier concerné, qui cite LRN-007, et le champ « Règle » le nomme.
+ * --confirm LRN-007 : un ticket l'a vu tenir, ou l'audit l'a relu et il reste vrai ; inscrit « Vérifié le » à la date
+ * du jour. Un apprentissage contredit se corrige d'abord (sa leçon, son « Où vérifier »), puis se confirme ainsi.
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -64,6 +67,24 @@ if (args.includes('--repeat')) {
   writeFileSync(file, existing.test(text) ? text.replace(existing, line) : text.replace(after, `$1\n${line}`));
   writeLearningsIndex(dir, readLearnings(dir));
   console.log(`${id} repeated on ${date}.${learning.rule ? ` It is already a rule (${learning.rule}): check why it was not followed.` : ' It becomes a rule now: one line in the rules file of the folder concerned, citing ' + id + ', in a reviewed pull request; then name that file in its "Règle" field.'}`);
+  process.exit(0);
+}
+
+// ---------- --confirm : l'apprentissage tient toujours ----------
+if (args.includes('--confirm')) {
+  const id = valueOf('--confirm')?.trim();
+  const learning = readLearnings(dir).find((l) => l.id === id);
+  if (!learning) {
+    console.error(`Usage: node learnings.mjs [<dossier>] --confirm LRN-NNN   (${id ?? 'no id'} is not in ${shown(dir)})`);
+    process.exit(2);
+  }
+  const file = join(dir, learning.file);
+  const text = readFileSync(file, 'utf8');
+  const line = `- **Vérifié le** : ${date}`;
+  const existing = /^[-*] +\*\*Vérifié le\*\* *:.*$/m;
+  const after = [/^([-*] +\*\*Répétée le\*\* *:.*)$/m, /^([-*] +\*\*Domaine\*\* *:.*)$/m, /^([-*] +\*\*Date\*\* *:.*)$/m].find((re) => re.test(text));
+  writeFileSync(file, existing.test(text) ? text.replace(existing, line) : text.replace(after, `$1\n${line}`));
+  console.log(`${id} verified on ${date}: it still holds${learning.verified ? ` (last verified on ${learning.verified})` : ''}.`);
   process.exit(0);
 }
 

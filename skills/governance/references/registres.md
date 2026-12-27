@@ -25,6 +25,7 @@ crée `docs/learnings/LRN-NNN-<sujet>.md` au numéro suivant, daté du jour, dep
 - **Date** : 14/10/2026
 - **Domaine** : Paiement
 - **Répétée le** : 02/11/2026
+- **Vérifié le** : 08/12/2026
 - **Règle** : apps/api/AGENTS.md
 
 ## Contexte
@@ -42,14 +43,14 @@ Arrondir chaque ligne, puis additionner : jamais l'inverse.
 
 - **Contexte** et **Leçon** sont obligatoires ; **Où vérifier** est recommandé. La leçon est actionnable : ce qu'il faut faire, en une ou deux phrases.
 - Citer les identifiants en jeu (écran, règle, décision, PR) : ils relient l'apprentissage aux specs.
-- `Répétée le` et `Règle` ne s'écrivent qu'à la deuxième fois (§3).
+- `Répétée le` et `Règle` ne s'écrivent qu'à la deuxième fois (§3) ; `Vérifié le`, quand un ticket ou l'audit l'a vu tenir (§4).
 - Le domaine reprend ceux de l'équipe (ceux de l'index) : n'en inventer un que s'il manque vraiment.
 
 ## 2. Index et contrôles
 
 `learnings.mjs`, sans option, réécrit l'index du `README.md` du dossier (entre ses marques), puis signale :
 
-- un fichier mal nommé, un titre qui ne correspond pas, un numéro en double, une date qui n'est pas au format JJ/MM/AAAA, une section obligatoire vide, un gabarit non rempli ;
+- un fichier mal nommé, un titre qui ne correspond pas, un numéro en double, une date (`Date`, `Répétée le`, `Vérifié le`) qui n'est pas au format JJ/MM/AAAA, une section obligatoire vide, un gabarit non rempli ;
 - un champ `Règle` qui nomme un fichier absent, ou qui ne cite pas l'apprentissage ;
 - un apprentissage cité dans le dépôt (code, Markdown, fichiers de règles) qui n'existe pas ;
 - un apprentissage répété qui n'est pas encore une règle.
@@ -71,7 +72,18 @@ Une règle ne s'ajoute que si la même erreur est arrivée deux fois. Elle évit
 
 Un apprentissage déjà devenu règle et qui revient encore : la règle n'est pas suivie. La reformuler ou la confier à un outil, à l'audit.
 
-## 4. Élaguer
+## 4. Confirmer, corriger, élaguer
+
+Un apprentissage dit ce qui était vrai quand il s'est écrit. Le code change ; sans relecture, il finit par tromper l'agent qui le lit. À la fin de chaque ticket qui a lu des apprentissages, une des quatre issues, écrite dans la PR :
+
+| Issue | Ce qui se fait |
+|---|---|
+| Il a tenu | `learnings.mjs --confirm LRN-007` inscrit `Vérifié le` à la date du jour |
+| Le ticket le contredit | corriger sa leçon et son « Où vérifier » dans la PR, puis `--confirm` |
+| Un piège nouveau | un nouvel apprentissage (`--new`, §1) |
+| Rien de tout cela | « rien pour les apprentissages » |
+
+`audit.mjs` signale chaque apprentissage ni écrit ni vérifié depuis 180 jours (`--verify-days`) : on le relit à l'audit, puis on le confirme, le corrige ou l'élague.
 
 À l'audit, un apprentissage devenu faux (le code a changé, la bibliothèque aussi) se retire : supprimer le fichier, et les citations qui le nomment. Son numéro ne resert jamais, et l'index se réécrit. Un apprentissage toujours vrai mais devenu règle reste : il dit pourquoi la règle existe.
 

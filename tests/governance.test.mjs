@@ -303,3 +303,33 @@ test('audit : les fichiers qui cadrent les agents ont un responsable (CODEOWNERS
   writeFileSync(join(repo, '.gitlab', 'CODEOWNERS'), '[Gouvernance] @orbe/tech\n/*.md\n/docs/\n/.github/\n/.gitlab/\n');
   assert.match(audit().output, /^Code owners: \.gitlab\/CODEOWNERS, 6 of 6 part\(s\) that frame the agents owned\.$/m);
 });
+
+test('learnings : --confirm date la vérification ; l\'audit signale un apprentissage que personne n\'a revu depuis longtemps', (t) => {
+  const repo = repository(t);
+  learning(repo, 'LRN-001', 'arrondi', 'Arrondir chaque ligne', { date: '02/01/2026' });
+  learning(repo, 'LRN-002', 'fuseau', 'Dates en UTC', { date: '03/02/2026', fields: '- **Répétée le** : 10/03/2026\n' });
+  learning(repo, 'LRN-003', 'cache', 'Vider le cache des listes', { date: '01/12/2026' });
+  const cwd = { cwd: repo };
+  const audit = (...more) => run(script('audit'), [repo, '--today', '15/12/2026', ...more]);
+
+  // Deux apprentissages écrits il y a plus de 180 jours, jamais revus
+  assert.match(audit().output, /- 2 learning\(s\) not verified for more than 180 days \(LRN-001, 02\/01\/2026; LRN-002, 03\/02\/2026\): reread them, learnings\.mjs --confirm the ones that still hold/);
+  assert.doesNotMatch(audit('--verify-days', '400').output, /not verified for more than/);
+
+  // Un ticket l'a vu tenir : « Vérifié le », sous « Répétée le » s'il y en a un, remplacé à la vérification suivante
+  const confirmed = run(script('learnings'), ['--confirm', 'LRN-002'], cwd);
+  assert.equal(confirmed.code, 0, confirmed.output);
+  assert.match(confirmed.output, /^LRN-002 verified on \d{2}\/\d{2}\/\d{4}: it still holds\.$/m);
+  const file = join(repo, 'docs', 'learnings', 'LRN-002-fuseau.md');
+  assert.match(readFileSync(file, 'utf8'), /- \*\*Répétée le\*\* : 10\/03\/2026\n- \*\*Vérifié le\*\* : \d{2}\/\d{2}\/\d{4}\n/);
+  assert.match(run(script('learnings'), ['--confirm', 'LRN-002'], cwd).output, /\(last verified on \d{2}\/\d{2}\/\d{4}\)/);
+  assert.equal(readFileSync(file, 'utf8').match(/Vérifié le/g).length, 1);
+  assert.match(run(script('learnings'), ['--confirm', 'LRN-001'], cwd).output, /^LRN-001 verified on/m);
+  assert.match(readFileSync(join(repo, 'docs', 'learnings', 'LRN-001-arrondi.md'), 'utf8'), /- \*\*Domaine\*\* : Paiement\n- \*\*Vérifié le\*\* : /);
+  assert.doesNotMatch(audit().output, /not verified for more than/);
+
+  // Une date mal écrite est une incohérence du registre ; un identifiant inconnu, une erreur d'usage
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/Vérifié le\*\* : .*/, 'Vérifié le** : hier'));
+  assert.match(run(script('learnings'), [], cwd).output, /LRN-002: "Vérifié le" "hier" is not written JJ\/MM\/AAAA/);
+  assert.equal(run(script('learnings'), ['--confirm', 'LRN-009'], cwd).code, 2);
+});

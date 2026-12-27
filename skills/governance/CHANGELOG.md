@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.5.0 · 27/12/2026
+
+- Apprentissages confirmés : `learnings.mjs --confirm LRN-007` inscrit « Vérifié le » à la date du jour, et le registre contrôle son format. `audit.mjs` signale les apprentissages ni écrits ni vérifiés depuis 180 jours (`--verify-days`). À la fin d'un ticket qui en a lu, chaque apprentissage a une issue dans la PR : confirmé, corrigé puis confirmé, nouveau, ou « rien pour les apprentissages » (définition de terminé du gabarit de constitution, `references/registres.md` §4).
+
 ## 0.4.0 · 27/12/2026
 
 - Cadrage et protection. La définition de prêt du gabarit de constitution demande, pour chaque critère, comment il se vérifie, et dit le contrat d'API touché (aucun, ajout, dépréciation, rupture) et ce que demande le déploiement. « Comment travailler » ajoute : installer sans réécrire le fichier de verrouillage, ne jamais inventer un secret qui manque, reconnaître un commit écrit par un agent. Nouveau gabarit `templates/CODEOWNERS` pour les fichiers qui cadrent les agents (constitution, guide, workflows, rôles, `.claude/`, décisions, CI) ; `audit.mjs` note son absence ou un fichier sans responsable (sections GitLab comprises), et signale ses `{{…}}` non remplis. `relecteur-decisions` signale une décision acceptée sur la branche même.

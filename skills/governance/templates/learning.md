@@ -2,6 +2,7 @@
 
 - **Date** : {{DATE}}
 - **Domaine** : {{DOMAIN}}
+<!-- « Répétée le » (learnings.mjs --repeat) et « Vérifié le » (--confirm) s'ajoutent ensuite par le script. -->
 
 ## Contexte
 

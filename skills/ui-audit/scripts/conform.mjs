@@ -89,7 +89,7 @@ for (const file of listFlows(site)) {
   for (const [tag] of html.matchAll(/<div data-step="[^>]*>/g)) {
     const attr = (name) => tag.match(new RegExp(`\\bdata-${name}="([^"]*)"`))?.[1];
     if (attr('variant')) continue;
-    frames.push({ feature, state: attr('state'), size: attr('size'), url: `${pathToFileURL(file).href}?step=${attr('step')}` });
+    frames.push({ feature, state: attr('state'), size: attr('size'), step: attr('step'), url: `${pathToFileURL(file).href}?step=${attr('step')}` });
   }
 }
 if (!frames.length) fail(`No mocked-up screen in ${relative(process.cwd(), site) || '.'}: build the specs first (node <ui-specs>/scripts/build.mjs <projet>/ui).`);
@@ -174,7 +174,15 @@ mkdirSync(join(outDir, 'captures'), { recursive: true });
 const cookies = (process.env.AUDIT_COOKIE ?? '').split(';').map((c) => c.trim()).filter((c) => c.includes('=')).map((c) => ({ name: c.slice(0, c.indexOf('=')), value: c.slice(c.indexOf('=') + 1) }));
 const { send, waitFor, evaluate, sleep, quit } = await launchChrome('no comparison without a browser. Compare screenshots taken by hand instead (SKILL.md).');
 
-const shoot = async (url, size) => {
+// Le cadre seul (?step=) n'apparaît qu'une fois le script de la page passé : sans lui, la page montre tout le parcours
+const isolatedIn = async (sessionId, step) => {
+  for (let i = 0; i < 20; i++) {
+    if ((await evaluate(sessionId, 'document.body?.dataset.frameIsolated ?? null')) === step) return true;
+    await sleep(250);
+  }
+  return false;
+};
+const shoot = async (url, size, step = null) => {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   try {
@@ -187,6 +195,9 @@ const shoot = async (url, size) => {
     const nav = await send('Page.navigate', { url }, sessionId);
     if (nav.errorText) throw new Error(`${nav.errorText} (${url})`);
     await loaded;
+    if (step && !(await isolatedIn(sessionId, step))) {
+      throw new Error(`the mockup page did not show ${step} alone: one of its scripts failed (a library that did not load from its CDN?). Rebuild the specs, open ${url} and read its console`);
+    }
     await evaluate(sessionId, 'document.fonts.ready.then(() => true)');
     await sleep(1200);
     const found = await evaluate(sessionId, `(${labelsInPage})()`);
@@ -224,7 +235,7 @@ for (const c of comparisons) {
       continue;
     }
     try {
-      const mockup = await shoot(frame.url, size);
+      const mockup = await shoot(frame.url, size, frame.step);
       const app = await shoot(c.url, size);
       const { ratio, png } = await sheet(mockup.png, app.png);
       writeFileSync(join(outDir, 'captures', `${name}.png`), Buffer.from(png, 'base64'));

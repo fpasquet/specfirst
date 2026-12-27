@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="specs-ui-template" content="4.4.0">
+<meta name="specs-ui-template" content="4.4.1">
 <!-- artifact : (URL claude.ai à reporter ici après la première publication) -->
 <title>Orbe · Specs UI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -592,7 +592,8 @@ params.get('themes')?.split(',').forEach((theme, i) => { const section = documen
 const only = params.get('only');
 if (only) document.querySelectorAll('#page > header, #page > nav, #page > section').forEach((el) => { if (el.id !== only) el.hidden = true; });
 assemble();
-lucide.createIcons();
+// Icônes : si Lucide n'a pas pu se charger (CDN injoignable), la page reste utilisable, sans ses icônes, que capture.mjs signale
+window.lucide?.createIcons();
 document.querySelectorAll('[data-flow]').forEach(flow);
 const frameName = params.get('frame');
 if (frameName) {

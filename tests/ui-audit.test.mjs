@@ -178,6 +178,31 @@ test("conformité : chaque écran livré face à sa maquette, planche côte à c
   assert.equal(run(script('conform'), [site, 'e1=application.html'], { env }).code, 2, 'adresse relative sans --app');
 });
 
+test("conformité : une maquette sans ses icônes (CDN injoignable) se compare quand même, une maquette qui ne s'isole pas est une erreur", { timeout: 180_000 }, (t) => {
+  const project = copyExample(t);
+  assert.equal(run('skills/ui-specs/scripts/build.mjs', [join(project, 'ui')]).code, 0);
+  const site = join(project, 'ui', 'site');
+  const flow = join(site, 'demandes', 'parcours.html');
+  const app = `${pathToFileURL(join(ROOT, 'tests', 'fixtures', 'audit'))}/`;
+  const args = [site, '--app', app, 'e1=application.html', '--sizes', 'desktop', '--out', join(project, 'audit', 'conformite')];
+  // Lucide qui ne se charge pas : la page reste utilisable, le cadre seul s'affiche (échec vu en CI)
+  const html = readFileSync(flow, 'utf8');
+  assert.match(html, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/lucide@[^"]+">/);
+  writeFileSync(flow, html.replace(/(<script src=")https:\/\/cdn\.jsdelivr\.net\/npm\/lucide@[^"]+(">)/, '$1file:///absent/lucide.min.js$2'));
+  const { code, output } = run(script('conform'), args, { env });
+  if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  const [desktop] = readJson(join(project, 'audit', 'conformite', 'conformite.json')).results;
+  assert.ok(desktop.missing.includes('Nouvelle demande'), JSON.stringify(desktop.missing));
+  assert.ok(!desktop.missing.includes('Zones cliquables'), `le parcours entier comparé au lieu du cadre : ${JSON.stringify(desktop.missing)}`);
+
+  // Un script de la page qui n'isole pas le cadre : une erreur, plutôt qu'une comparaison avec tout le parcours
+  writeFileSync(flow, readFileSync(flow, 'utf8').replace("document.querySelectorAll('[data-flow]').forEach(flow);", ''));
+  const broken = run(script('conform'), args, { env });
+  assert.equal(broken.code, 1, broken.output);
+  assert.match(broken.output, /ERROR: the mockup page did not show e1-desktop alone/);
+});
+
 test("conformité d'une application mobile : le format de sa cible, sans les variantes", { timeout: 120_000 }, (t) => {
   const project = copyExample(t, 'orbe-mobile');
   assert.equal(run('skills/ui-specs/scripts/build.mjs', [join(project, 'ui')]).code, 0);

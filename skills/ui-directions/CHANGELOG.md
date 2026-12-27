@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.6 · 27/12/2026
+
+- Gabarit des propositions 3.0.2 : une page dont la bibliothèque d'icônes (Lucide) n'a pas pu se charger reste utilisable, sans ses icônes, que `capture.mjs` signale ; avant, l'échec arrêtait le script de la page.
+
 ## 2.1.5 · 26/12/2026
 
 - Copie commune à jour : `publication.md` (décisions **ADR** dans les changements du cahier des charges).

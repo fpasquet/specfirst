@@ -4,6 +4,8 @@
      celui de son étiquette, sinon celui « par défaut ». Cadre fixe, toujours dans cet ordre : Analyses (l'une après
      l'autre), Implémentations (la première obligatoire, les autres sur la même branche), Vérifications (en parallèle),
      Corrections, Fin. Chaque étape est un rôle de docs/agents/, suivi au besoin de sa consigne entre parenthèses.
+     Une vérification dont le rôle a une section « ## Quand » ne passe que si le diff touche ses chemins
+     (relecteur-donnees : migrations, schémas) : workflows.mjs --labels … --diff le dit pour un ticket.
      Contrôle : node <skill governance>/scripts/workflows.mjs --strict. Retirer les workflows dont l'équipe n'a pas
      besoin : un seul suffit pour commencer. -->
 
@@ -11,8 +13,8 @@
 
 - **Étiquette** : par défaut
 - **Analyses** : aucune
-- **Implémentations** : developpeur
-- **Vérifications** : relecteur-specs, testeur
+- **Implémentations** : developpeur-acceptation, developpeur
+- **Vérifications** : relecteur-specs, relecteur-decisions, relecteur-donnees, testeur
 - **Corrections** : automatiques, 1 tour
 - **Fin** : brouillon
 

@@ -27,7 +27,8 @@ consigne.
 ## Méthode
 
 Un critère à la fois, dans l'ordre du ticket. Un exemple « Étant donné / Quand / Alors » se rejoue tel qu'il est
-écrit. La preuve est la commande lancée et sa sortie utile, ou, à défaut, le raisonnement avec `fichier:ligne`.
+écrit. Un test d'acceptation écrit avant le code (commit « Acceptance-Tests: frozen ») qui passe est une preuve ; un
+critère qu'il n'a pas pu automatiser se recette à la main. La preuve est la commande lancée et sa sortie utile, ou, à défaut, le raisonnement avec `fichier:ligne`.
 
 ## Ce que tu rends
 

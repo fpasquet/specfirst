@@ -1,7 +1,7 @@
 // Scripts du skill tickets sur une copie de l'exemple : résumé d'un lot tiré des specs, inscription du ticket créé
 // (dans les specs et dans le lot), reprise d'un envoi interrompu, garde-fous, et script GitHub sans réseau.
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
@@ -144,4 +144,47 @@ test('verify.mjs : tests affaiblis, erreurs masquées ou avalées, TODO, depuis 
 
   const outside = tempDir(t);
   assert.equal(run(script('verify'), [], { cwd: outside }).code, 2);
+});
+
+test('verify.mjs : les tests d\'acceptation écrits avant le code ne changent plus (Acceptance-Tests: frozen, --frozen)', (t) => {
+  const repo = tempDir(t);
+  const write = (path, text) => {
+    mkdirSync(join(repo, path, '..'), { recursive: true });
+    writeFileSync(join(repo, path), text);
+  };
+  git(repo, 'init', '-q', '-b', 'main');
+  write('src/total.ts', 'export const total = (l: number[]) => 0;\n');
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'base');
+  git(repo, 'checkout', '-qb', 'ticket');
+  const cwd = { cwd: repo };
+
+  // Le rôle developpeur-acceptation commite les tests rouges, avec la ligne de fin qui les fige
+  write('tests/acceptance/total.test.ts', "it('additionne les lignes', () => {\n  expect(total([1, 2])).toBe(3);\n});\n");
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'test: total des lignes\n\nAcceptance-Tests: frozen');
+  const acceptance = git(repo, 'rev-parse', '--short=7', 'HEAD').trim();
+  write('src/total.ts', 'export const total = (l: number[]) => l.reduce((a, b) => a + b, 0);\n');
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'feat: total');
+  const clean = run(script('verify'), ['--strict'], cwd);
+  assert.equal(clean.code, 0, clean.output);
+  assert.match(clean.output, /No test weakened, no error hidden, no TODO added, acceptance tests unchanged\./);
+
+  // Le développeur retouche le test pour le faire passer : signalé, commité ou non
+  write('tests/acceptance/total.test.ts', "it('additionne les lignes', () => {\n  expect(total([1, 2])).toBeGreaterThan(0);\n});\n");
+  const touched = run(script('verify'), ['--strict'], cwd);
+  assert.equal(touched.code, 1, touched.output);
+  assert.match(touched.output, new RegExp(`^ {2}- frozen: tests/acceptance/total\\.test\\.ts: acceptance test changed since ${acceptance}, which wrote it before the code$`, 'm'));
+  git(repo, 'commit', '-qam', 'fix: test');
+  assert.match(run(script('verify'), [], cwd).output, /frozen: tests\/acceptance\/total\.test\.ts: acceptance test changed/);
+  rmSync(join(repo, 'tests', 'acceptance', 'total.test.ts'));
+  assert.match(run(script('verify'), [], cwd).output, /frozen: tests\/acceptance\/total\.test\.ts: acceptance test deleted since/);
+
+  // --frozen nomme le commit à la main ; un commit d'avant la branche est refusé
+  git(repo, 'checkout', '-q', '--', '.');
+  assert.match(run(script('verify'), ['--frozen', acceptance], cwd).output, /frozen: tests\/acceptance\/total\.test\.ts/);
+  const before = run(script('verify'), ['--frozen', 'main'], cwd);
+  assert.equal(before.code, 2, before.output);
+  assert.match(before.output, /--frozen main: not a commit of this branch/);
 });

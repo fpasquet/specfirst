@@ -173,15 +173,16 @@ test('workflows : gabarit et rôles cohérents, aiguillage par étiquette, plusi
   withWorkflows(repo);
   const all = run(script('workflows'), [repo, '--strict']);
   assert.equal(all.code, 0, all.output);
-  assert.match(all.output, /^3 workflow\(s\) in docs\/workflows\.md, 5 role\(s\) in docs\/agents\/\.$/m);
+  assert.match(all.output, /^3 workflow\(s\) in docs\/workflows\.md, 8 role\(s\) in docs\/agents\/\.$/m);
   assert.match(all.output, /^Standard · default$/m);
-  assert.match(all.output, /Vérifications \(together, once the implementations are pushed and their tests pass\):\n {5}- relecteur-specs → docs\/agents\/relecteur-specs\.md\n {5}- testeur → docs\/agents\/testeur\.md/);
+  assert.match(all.output, /Implémentations \(one after the other, on the same branch\):\n {5}- developpeur-acceptation → docs\/agents\/developpeur-acceptation\.md\n {5}- developpeur → /);
+  assert.match(all.output, /Vérifications \(together, once the implementations are pushed and their tests pass\):\n {5}- relecteur-specs → docs\/agents\/relecteur-specs\.md\n {5}- relecteur-decisions → docs\/agents\/relecteur-decisions\.md\n {5}- relecteur-donnees → docs\/agents\/relecteur-donnees\.md \(only if the diff touches migrations\/, \*\.sql, /);
   assert.match(all.output, /Corrections: automatic, 1 round\(s\) at most, then a person decides/);
   assert.match(all.output, /No problem found\./);
 
   const bug = run(script('workflows'), [repo, '--labels', 'api,bug']);
   assert.equal(bug.code, 0, bug.output);
-  assert.match(bug.output, /^Workflow for labels api, bug: Bug \(label "bug"\), docs\/workflows\.md:19$/m, 'numéro de ligne du fichier, commentaires compris');
+  assert.match(bug.output, /^Workflow for labels api, bug: Bug \(label "bug"\), docs\/workflows\.md:21$/m, 'numéro de ligne du fichier, commentaires compris');
   assert.match(bug.output, /1\. Analyses \(one after the other, each gets the notes before it\):\n {5}- analyste · reproduire le bug et donner le test qui échoue, sans le corriger → docs\/agents\/analyste\.md/);
   assert.match(bug.output, /Corrections: manual: a person picks what to correct/);
   assert.match(run(script('workflows'), [repo, '--labels', '']).output, /Standard \(default workflow\)/);
@@ -205,7 +206,7 @@ test('workflows : forme refusée (rôle hors de son temps, rôle sans fichier, t
   withWorkflows(repo);
   const file = join(repo, 'docs', 'workflows.md');
   const broken = template('workflows.md')
-    .replace('- **Vérifications** : relecteur-specs, testeur', '- **Vérifications** : developpeur, relecteur-perf')
+    .replace('- **Vérifications** : relecteur-specs, relecteur-decisions, relecteur-donnees, testeur', '- **Vérifications** : developpeur, relecteur-perf')
     .replace('- **Corrections** : automatiques, 1 tour', '- **Corrections** : automatiques, 3 tours')
     .replace('- **Étiquette** : sécurité', '- **Étiquette** : par défaut')
     .replace('- **Fin** : brouillon\n\n## Sécurité', '- **Fin** : fusionnée\n- **Priorité** : haute\n\n## Sécurité');
@@ -226,9 +227,49 @@ test('workflows : forme refusée (rôle hors de son temps, rôle sans fichier, t
 
   const audit = run(script('audit'), [repo, '--strict', '--today', '10/12/2026']);
   assert.equal(audit.code, 1, 'un workflow mal formé est un problème de l\'audit');
-  assert.match(audit.output, /^Workflows: 4 in docs\/workflows\.md, 5 role\(s\)/m);
+  assert.match(audit.output, /^Workflows: 4 in docs\/workflows\.md, 8 role\(s\)/m);
   assert.match(audit.output, /3 automatic correction round\(s\)/);
   rmSync(file);
   assert.equal(run(script('workflows'), [repo]).code, 2, 'pas de docs/workflows.md');
   assert.doesNotMatch(run(script('audit'), [repo, '--today', '10/12/2026']).output, /Workflows:/, 'facultatif pour l\'audit');
+});
+
+test('workflows : une vérification selon le diff (section « ## Quand » du rôle), --diff, et sa forme contrôlée', (t) => {
+  const repo = repository(t);
+  withWorkflows(repo);
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'base');
+  const base = git(repo, 'rev-parse', '--abbrev-ref', 'HEAD').trim();
+  git(repo, 'checkout', '-qb', 'ticket');
+  const write = (path, text = 'x\n') => {
+    mkdirSync(join(repo, path, '..'), { recursive: true });
+    writeFileSync(join(repo, path), text);
+  };
+  const donnees = (output) => output.match(/- relecteur-donnees → .*$/m)?.[0];
+
+  write('src/demandes/rouvrir.ts');
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'feat');
+  const code = run(script('workflows'), [repo, '--labels', '', '--diff', base]);
+  assert.equal(code.code, 0, code.output);
+  assert.match(code.output, new RegExp(`^Diff since ${base} \\([0-9a-f]{7}\\): 1 file\\(s\\)\\.$`, 'm'));
+  assert.match(donnees(code.output), /\(skip it: the diff touches none of migrations\/, \*\.sql, /);
+
+  // Une migration, même pas encore commitée, déclenche la relecture des données
+  write('apps/api/db/migrations/004_motif.sql');
+  const migration = run(script('workflows'), [repo, '--labels', '', '--diff', base]);
+  assert.match(donnees(migration.output), /\(run it: the diff touches apps\/api\/db\/migrations\/004_motif\.sql\)$/);
+  const json = JSON.parse(run(script('workflows'), [repo, '--labels', '', '--diff', base, '--json']).output);
+  assert.deepEqual(json.workflow.verifications.map((s) => [s.role, s.run]), [['relecteur-specs', true], ['relecteur-decisions', true], ['relecteur-donnees', true], ['testeur', true]]);
+  assert.deepEqual(json.diff.files, ['apps/api/db/migrations/004_motif.sql', 'src/demandes/rouvrir.ts']);
+  assert.equal(run(script('workflows'), [repo, '--labels', '', '--diff', 'absente']).code, 2);
+
+  // Une condition sans motif, ou sur un rôle qui n'est pas une vérification : refusée
+  const agent = join(repo, 'docs', 'agents');
+  writeFileSync(join(agent, 'developpeur.md'), `${template('agents/developpeur.md')}\n## Quand\n\nSeulement si le diff touche : \`src/\`.\n`);
+  writeFileSync(join(agent, 'relecteur-donnees.md'), template('agents/relecteur-donnees.md').replace(/Seulement si le diff touche : .*\n/, 'Toujours.\n'));
+  const broken = run(script('workflows'), [repo, '--strict']);
+  assert.equal(broken.code, 1, broken.output);
+  assert.match(broken.output, /\(Standard\): developpeur has a "## Quand" section, so it depends on the diff: only a verification can/);
+  assert.match(broken.output, /docs\/agents\/relecteur-donnees\.md:\d+: "## Quand" lists no path between backquotes/);
 });

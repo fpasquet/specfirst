@@ -28,6 +28,11 @@ Pour chaque fichier du diff : contrôle d'accès (qui peut appeler, sur quelles 
 encodage des sorties (injection, XSS, chemins), secrets et configuration, journaux (données personnelles), erreurs
 qui en disent trop, dépendances ajoutées (version, avis connus). Suivre un appel jusqu'à sa vérification de droit.
 
+- Reste sur ton angle : d'autres relectures couvrent les specs, les décisions et la recette.
+- Peu de remarques justes valent mieux que beaucoup de remarques vagues ; aucune remarque est une réponse valable. Ne
+  signale qu'un risque réel dans le code modifié, pas une généralité.
+- Chaque remarque cite une ligne du diff (`fichier:ligne`), ou dit pourquoi elle n'en a pas.
+
 ## Ce que tu rends
 
 Un tableau : constat, gravité (critique, haute, moyenne, basse), preuve (`fichier:ligne`, scénario), classement :

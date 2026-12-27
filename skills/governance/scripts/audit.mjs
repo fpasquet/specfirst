@@ -22,7 +22,7 @@
  */
 import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
-import { checkWorkflows, readClaudeAgents, readRoles, readWorkflows, WORKFLOWS_FILE } from './flows.mjs';
+import { checkWorkflows, readClaudeAgents, readConditions, readRoles, readWorkflows, WORKFLOWS_FILE } from './flows.mjs';
 import { citations, daysBetween, decisionRegisters, findLearningsDir, parseDate, posix, readLearnings, registerProblems, repeatedWithoutRule, repoFiles, repoRoot, showDate, today } from './registers.mjs';
 
 const args = process.argv.slice(2);
@@ -129,7 +129,7 @@ for (const d of decisions) {
 const workflows = readWorkflows(root);
 if (workflows) {
   const roles = readRoles(root);
-  const checked = checkWorkflows(workflows, roles, { claudeAgents: readClaudeAgents(root) });
+  const checked = checkWorkflows(workflows, roles, { claudeAgents: readClaudeAgents(root), conditions: readConditions(root, roles) });
   problems.push(...checked.problems);
   notes.push(...checked.notes);
   summary.push(`Workflows: ${workflows.length} in ${WORKFLOWS_FILE}, ${roles.size} role(s) (workflows.mjs --labels gives the one of a ticket).`);

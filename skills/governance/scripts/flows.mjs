@@ -14,6 +14,11 @@
  * Une étape est un rôle : un fichier docs/agents/<rôle>.md (templates/agents/), suivi au besoin de sa consigne entre
  * parenthèses. Le début du nom dit le temps où il peut servir : analyste…, developpeur…, relecteur… ou testeur….
  * Pas de dépendance libre entre étapes : un workflow bien formé est toujours exécutable.
+ *
+ * Une vérification peut ne dépendre que de ce que touche le diff : son rôle a une section « ## Quand » qui liste, entre
+ * accents graves, les chemins qui la déclenchent (`migrations/`, `*.sql`). Comme dans .gitignore : un motif sans
+ * « / » vaut à toute profondeur, un motif avec « / » part de la racine du dépôt, « ** » traverse les dossiers, un « / »
+ * final désigne un dossier à toute profondeur. Sans cette section, la vérification passe à chaque ticket.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -110,8 +115,55 @@ export function readRoles(root, dir = AGENTS_DIR) {
   return roles;
 }
 
+/** Motif de chemin (.gitignore simplifié, voir l'en-tête) → expression régulière sur un chemin relatif du dépôt. */
+export function globToRegExp(glob) {
+  let g = glob.trim().replace(/^\.\//, '');
+  const dir = g.endsWith('/');
+  if (dir) g = g.slice(0, -1);
+  const anchored = g.includes('/');
+  let re = '';
+  for (let i = 0; i < g.length; i++) {
+    const c = g[i];
+    if (c === '*' && g[i + 1] === '*') {
+      if (g[i + 2] === '/') {
+        re += '(?:.*/)?';
+        i += 2;
+      } else {
+        re += '.*';
+        i++;
+      }
+    } else if (c === '*') re += '[^/]*';
+    else if (c === '?') re += '[^/]';
+    else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`${anchored ? '^' : '(?:^|/)'}${re.replace(/^\//, '')}${dir ? '/' : '$'}`);
+}
+
+/**
+ * Condition d'un rôle : les motifs de sa section « ## Quand », ou null sans section. Map rôle → { globs, line }.
+ */
+export function readConditions(root, roles) {
+  const conditions = new Map();
+  for (const [role, path] of roles) {
+    const text = strip(readFileSync(join(root, path), 'utf8'));
+    const lines = text.split('\n');
+    const start = lines.findIndex((l) => /^##\s+Quand\s*$/i.test(l));
+    if (start < 0) continue;
+    const end = lines.findIndex((l, i) => i > start && /^#{1,2}\s/.test(l));
+    const body = lines.slice(start + 1, end < 0 ? undefined : end).join('\n');
+    conditions.set(role, { globs: [...body.matchAll(/`([^`\s]+)`/g)].map((m) => m[1]), line: start + 1 });
+  }
+  return conditions;
+}
+
+/** Chemins du diff qui déclenchent une condition : [] si aucun. */
+export const triggering = (condition, files) => {
+  const patterns = condition.globs.map(globToRegExp);
+  return files.filter((file) => patterns.some((re) => re.test(file)));
+};
+
 /** Contrôle de la forme : { problems, notes } (chaînes en anglais, comme les autres scripts). */
-export function checkWorkflows(workflows, roles, { where = WORKFLOWS_FILE, claudeAgents = null } = {}) {
+export function checkWorkflows(workflows, roles, { where = WORKFLOWS_FILE, claudeAgents = null, conditions = new Map() } = {}) {
   const problems = [];
   const notes = [];
   const at = (wf) => `${where}:${wf.line} (${wf.name})`;
@@ -141,6 +193,8 @@ export function checkWorkflows(workflows, roles, { where = WORKFLOWS_FILE, claud
         else if (!phase.kinds.some((k) => step.role === k || step.role.startsWith(`${k}-`)))
           problems.push(`${at(wf)}: ${step.role} cannot serve in ${phase.label} (its name starts with ${phase.kinds.map((k) => `${k}…`).join(' or ')})`);
         else if (!roles.has(step.role)) problems.push(`${at(wf)}: role ${step.role} has no file ${AGENTS_DIR}/${step.role}.md (templates/agents/)`);
+        else if (conditions.has(step.role) && phase.key !== 'verifications')
+          problems.push(`${at(wf)}: ${step.role} has a "## Quand" section, so it depends on the diff: only a verification can (${phase.label} runs before or while the code is written)`);
       }
     }
     if (wf.corrections?.mode === 'auto' && (wf.corrections.rounds < 1 || wf.corrections.rounds > 2))
@@ -149,6 +203,7 @@ export function checkWorkflows(workflows, roles, { where = WORKFLOWS_FILE, claud
     if (wf.end === 'ready' && !wf.verifications.length) notes.push(`${at(wf)}: "prête pour revue" without any verification: the pull request leaves draft unread by any reviewer role`);
   }
   for (const [role, path] of roles) if (!used.has(role)) notes.push(`${path}: role used by no workflow`);
+  for (const [role, { globs, line }] of conditions) if (!globs.length) problems.push(`${roles.get(role)}:${line}: "## Quand" lists no path between backquotes (\`migrations/\`): remove the section to run it on every ticket`);
   if (claudeAgents) for (const role of used) if (roles.has(role) && !claudeAgents.has(role)) notes.push(`.claude/agents/${role}.md missing: Claude Code will not offer ${role} as a subagent (link it to ${AGENTS_DIR}/${role}.md)`);
   return { problems, notes };
 }

@@ -18,7 +18,7 @@ compatibility: >-
   vivent dans AGENTS.md, que les autres noms de fichier (CLAUDE.md…) importent ou relient.
 metadata:
   author: fpasquet
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Gouvernance d'un dépôt développé avec des agents
@@ -81,8 +81,10 @@ Quand l'équipe veut répartir un ticket entre plusieurs agents (une analyse ava
 
 1. **Un cadre fixe de cinq temps** : Analyses (l'une après l'autre), Implémentations (la première obligatoire), Vérifications (en parallèle), Corrections (manuelles, ou automatiques en 1 ou 2 tours), Fin (PR en brouillon, ou prête pour revue quand plus rien n'est à corriger). Pas de graphe libre.
 2. **Un workflow par type de ticket** qui en a vraiment besoin, choisi par l'étiquette du ticket ; un seul « par défaut ». Commencer par un seul workflow.
-3. **Un rôle par étape**, copié de `templates/agents/` dans `docs/agents/` et adapté au dépôt. Tous les rôles sauf le développeur sont en lecture seule, et chaque étape démarre dans un contexte neuf.
-4. **Contrôler** : `node <skill>/scripts/workflows.mjs --strict` ; `--labels bug` donne le workflow d'un ticket, étape par étape. Le skill `tickets` le suit pour prendre et finir un ticket.
+3. **Un rôle par étape**, copié de `templates/agents/` dans `docs/agents/` et adapté au dépôt. Tous les rôles sauf les développeurs sont en lecture seule, et chaque étape démarre dans un contexte neuf.
+4. **Les tests d'acceptation avant le code** : `developpeur-acceptation`, première implémentation, les écrit à partir des seuls critères du ticket et les commite figés ; le développeur n'y touche plus (`verify.mjs` du skill `tickets` le relève).
+5. **Une vérification selon le diff** : un rôle dont la section « ## Quand » liste des chemins (`relecteur-donnees` : migrations, schémas) ne passe que si le diff en touche un.
+6. **Contrôler** : `node <skill>/scripts/workflows.mjs --strict` ; `--labels bug --diff` donne le workflow d'un ticket, étape par étape, et les vérifications que son diff déclenche. Le skill `tickets` le suit pour prendre et finir un ticket.
 
 ## Noter un apprentissage
 
@@ -127,12 +129,12 @@ Une fois par mois, ou quand `audit.mjs` signale que le dernier audit date de plu
 | `templates/learning.md` | Gabarit d'un apprentissage |
 | `references/workflows.md` | Cadre en cinq temps, aiguillage, rôles et leurs droits, remarques et corrections, fin, mise en place |
 | `templates/workflows.md` | Gabarit de `docs/workflows.md` : Standard, Bug, Sécurité |
-| `templates/agents/` | Rôles : `analyste`, `developpeur`, `relecteur-specs`, `testeur`, `relecteur-securite` |
+| `templates/agents/` | Rôles : `analyste`, `developpeur-acceptation`, `developpeur`, `relecteur-specs`, `relecteur-decisions`, `relecteur-donnees`, `testeur`, `relecteur-securite` |
 | `templates/gouvernance.md` | Guide de l'équipe : où sont les règles, registres, deux erreurs, audit, signaux |
 | `scripts/learnings.mjs` | Nouvel apprentissage (`--new`), erreur répétée (`--repeat`), index et contrôles du registre |
 | `scripts/audit.mjs` | Partie automatique de l'audit ; `--record` date l'audit |
-| `scripts/workflows.mjs` | Contrôle des workflows ; `--labels` donne le workflow d'un ticket, étape par étape |
-| `scripts/flows.mjs` | Lecture et contrôle de `docs/workflows.md`, partagés par `workflows.mjs` et `audit.mjs` |
+| `scripts/workflows.mjs` | Contrôle des workflows ; `--labels` donne le workflow d'un ticket, étape par étape ; `--diff`, les vérifications que déclenche son diff |
+| `scripts/flows.mjs` | Lecture et contrôle de `docs/workflows.md` et des sections « ## Quand » des rôles, partagés par `workflows.mjs` et `audit.mjs` |
 | `scripts/registers.mjs` | Lecture des registres et des fichiers du dépôt, partagée par les deux scripts |
 
 ## Ce que ce skill ne fait pas

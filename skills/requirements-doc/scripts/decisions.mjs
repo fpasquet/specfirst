@@ -5,6 +5,7 @@
  *
  * Usage : node decisions.mjs <projet>/requirements [--code apps,packages] [--strict] [--json]
  *         node decisions.mjs <projet>/requirements --new "File de messages et workers"
+ *         node decisions.mjs <projet>/requirements --accepted [--json]
  *
  * Sans option : écrit l'index (sources/generated/decisions.md), signale les incohérences du registre (nom de fichier,
  * numéro en double, statut, date, remplacement, sections) et les décisions citées dans le code :
@@ -18,6 +19,10 @@
  *
  * --new "Titre" : crée decisions/ADR-NNN-<sujet>.md (numéro suivant) depuis templates/decision.md, au statut
  * « proposée », daté du jour. La personne l'accepte ; le statut passe alors à « acceptée ».
+ *
+ * --accepted : les décisions acceptées, une par ligne (identifiant, titre, fichier, puis le début de leur section
+ * Décision), sans rien écrire. C'est ce qu'un relecteur lit avant de confronter un diff aux décisions (rôle
+ * relecteur-decisions du skill governance) ; il ouvre ensuite en entier celles que le diff peut concerner.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -29,7 +34,7 @@ const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
 const root = args[0] && !args[0].startsWith('--') ? resolve(args[0]) : null;
 if (!root || !existsSync(join(root, 'sources'))) {
-  console.error('Usage: node decisions.mjs <projet>/requirements [--code apps,packages] [--strict] [--json]\n       node decisions.mjs <projet>/requirements --new "Titre"   (the folder must contain sources/)');
+  console.error('Usage: node decisions.mjs <projet>/requirements [--code apps,packages] [--strict] [--json]\n       node decisions.mjs <projet>/requirements --new "Titre"\n       node decisions.mjs <projet>/requirements --accepted [--json]   (the folder must contain sources/)');
   process.exit(2);
 }
 const posix = (path) => path.split(sep).join('/');
@@ -50,6 +55,20 @@ if (args.includes('--new')) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, template.replace('{{ID}}', id).replace('{{TITLE}}', title).replace('{{DATE}}', date));
   console.log(`Created ${shown(file)}: ${id}, proposed, dated ${date}. Fill in its sections, then ask the person to accept it (status « acceptée »).`);
+  process.exit(0);
+}
+
+// ---------- --accepted : ce que le code doit suivre, sans rien écrire ----------
+if (args.includes('--accepted')) {
+  const accepted = readDecisions(root)
+    .filter((d) => d.status === 'acceptée' && d.id)
+    .map((d) => ({ id: d.id, title: d.title, file: shown(join(root, DECISIONS_DIR, d.file)), decision: (d.sections.get('Décision') ?? '').replace(/\s+/g, ' ').trim() }));
+  if (args.includes('--json')) console.log(JSON.stringify({ accepted }, null, 2));
+  else if (!accepted.length) console.log(`No accepted decision in ${shown(join(root, DECISIONS_DIR))}: nothing for the code to follow yet.`);
+  else {
+    console.log(`Accepted decisions (${accepted.length}), in ${shown(join(root, DECISIONS_DIR))}:`);
+    for (const d of accepted) console.log(`  - ${d.id} · ${d.title} · ${d.file}${d.decision ? `\n      ${d.decision.length > 160 ? `${d.decision.slice(0, 159)}…` : d.decision}` : ''}`);
+  }
   process.exit(0);
 }
 

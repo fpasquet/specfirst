@@ -73,6 +73,7 @@
     { "prompt": "L'agent a encore oublié de lancer les migrations avant les tests, c'est la deuxième fois.", "expected": "governance", "note": "règle des deux erreurs" },
     { "prompt": "Écris notre definition of done pour que les agents sachent quand une tâche est finie.", "expected": "governance" },
     { "prompt": "Fais l'audit mensuel de nos règles d'agents et de nos apprentissages.", "expected": "governance" },
+    { "prompt": "Je veux qu'un agent relise les specs et qu'un autre fasse la recette avant chaque PR, et qu'un bug soit d'abord reproduit : mets ça en place.", "expected": "governance", "note": "workflows et rôles" },
     { "prompt": "J'ai fini le #58 : vérifie qu'il est terminé selon nos règles et ouvre la PR.", "expected": "tickets", "note": "proche de governance : finir un ticket revient à tickets, qui lit la définition de terminé" },
     { "prompt": "Écris l'ADR du passage de Redis à une file dans PostgreSQL.", "expected": "requirements-doc", "note": "proche de governance : les décisions d'architecture sont tenues par requirements-doc" },
 

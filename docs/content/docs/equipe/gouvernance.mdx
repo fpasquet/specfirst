@@ -10,6 +10,8 @@ Quand des agents développent à partir des specs, trois choses décident de la 
 | `AGENTS.md` | **Constitution**, lue à chaque session : specs, commandes, règles, prêt et terminé. 100 lignes au plus |
 | `<dossier>/AGENTS.md` | Règles d'un dossier (API, base de données, interface), lues quand l'agent y travaille |
 | `CLAUDE.md`, `GEMINI.md`… | Un lien vers l'`AGENTS.md` du même dossier, jamais une deuxième version des règles |
+| `docs/workflows.md` | Les **workflows** : ce qu'un ticket suit une fois pris, et qui tient chaque étape |
+| `docs/agents/<rôle>.md` | Un **rôle** : analyste, développeur, relecteur des specs, testeur, relecteur sécurité |
 | `docs/learnings/LRN-007-<sujet>.md` | Un **apprentissage** : piège découvert, bug surprenant, erreur d'un agent |
 | `docs/gouvernance.md` | Le guide de l'équipe et la date du dernier audit |
 
@@ -22,9 +24,10 @@ Chaque ligne d'`AGENTS.md` coûte du contexte à chaque session, et une règle n
 - où sont les specs et comment le code les cite (`RF-DEMA-03` dans un test, `ADR-003` là où une décision ne se devine pas) ;
 - les commandes pour installer, lancer et contrôler ;
 - les règles qui ne se devinent pas du code, chacune avec sa raison ;
-- quand un ticket est prêt, et quand il est terminé.
+- quand un ticket est prêt, et quand il est terminé ;
+- de ne jamais lire, afficher ni committer un secret (`.env*` sauf `.env.example`, clés, jetons).
 
-Ce qu'un linter, les types ou la CI font déjà respecter ne s'y écrit pas : la configuration de l'outil fait foi. Une règle propre à un dossier va dans l'`AGENTS.md` de ce dossier.
+Ce qu'un linter, les types ou la CI font déjà respecter ne s'y écrit pas : la configuration de l'outil fait foi. Une règle propre à un dossier va dans l'`AGENTS.md` de ce dossier. À la mise en place, chaque convention reprise du dépôt (format des commits, sections de la PR, nom des branches) cite le fichier d'où elle vient.
 
 ## Prêt et terminé
 
@@ -56,6 +59,56 @@ flowchart LR
 ```
 
 Le skill `tickets` suit ces deux listes pour prendre et finir un ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets#préparer-avant-de-coder)). Chaque équipe les adapte : sans specs UI, pas de `trace.mjs` ; une relecture de sécurité pour l'authentification, si l'équipe l'exige déjà. Le skill n'ajoute rien que l'équipe ne fera pas.
+
+## Les workflows et les rôles
+
+Un ticket peut être réparti entre plusieurs agents : un qui analyse avant le code, un qui code, d'autres qui relisent et font la recette. `docs/workflows.md` le dit, dans un cadre fixe de cinq temps, toujours dans le même ordre :
+
+```mermaid
+flowchart LR
+  accTitle: Le cadre d'un workflow, en cinq temps
+  subgraph A["Analyses"]
+    direction TB
+    A1["analyste<br/>note et plan"]
+  end
+  subgraph I["Implémentations"]
+    direction TB
+    I1["developpeur<br/>tests puis code"]
+    I2["developpeur-docs<br/>facultatif"]
+    I1 --> I2
+  end
+  subgraph V["Vérifications, en parallèle"]
+    direction TB
+    V1["relecteur-specs"]
+    V2["testeur"]
+    V3["relecteur-securite"]
+    V1 ~~~ V2 ~~~ V3
+  end
+  C["Corrections<br/>manuelles, ou 1 à 2 tours"]
+  F["Fin<br/>PR en brouillon<br/>ou prête pour revue"]
+  A -->|plan accepté| I --> V --> C --> F
+  C -.->|À corriger, Non validé| I
+```
+
+- **Un workflow par type de ticket** qui en a besoin, choisi par l'étiquette du ticket (`bug`, `sécurité`) ; un seul est « par défaut ». Un seul workflow suffit pour commencer.
+- **Un rôle par étape**, dans `docs/agents/` : ce qu'il reçoit, ses droits, sa méthode, ce qu'il rend. Tous sont en lecture seule sauf le développeur, et chacun démarre dans un contexte neuf : un sous-agent si l'agent en lance, sinon une nouvelle session. Pour Claude Code, `.claude/agents/<rôle>.md` est un lien vers le rôle.
+- **Les vérifications classent** leurs remarques « À corriger » ou « À discuter », et la recette donne à chaque critère Validé, Non validé ou Non vérifiable, avec sa preuve. Seul ce qui est à corriger repart au développeur, une ou deux fois au plus ; le reste attend une personne.
+- **La PR reste en brouillon** tant qu'il reste quelque chose à corriger, et dit ce qui reste pour une personne. Aucun agent n'approuve ni ne fusionne.
+
+```text
+$ node <skill>/scripts/workflows.mjs --labels bug
+Workflow for labels bug: Bug (label "bug"), docs/workflows.md:19
+  1. Analyses (one after the other, each gets the notes before it):
+     - analyste · reproduire le bug et donner le test qui échoue, sans le corriger → docs/agents/analyste.md
+  2. Implémentations (one after the other, on the same branch):
+     - developpeur → docs/agents/developpeur.md
+  3. Vérifications (together, once the implementations are pushed and their tests pass):
+     - relecteur-specs → docs/agents/relecteur-specs.md
+  4. Corrections: manual: a person picks what to correct
+  5. Fin: draft pull request
+```
+
+`workflows.mjs --strict` refuse un workflow mal formé : un rôle hors de son temps ou sans fichier, plus de deux tours de corrections, pas exactement un workflow par défaut, une étiquette qui mène à deux workflows. L'audit mensuel le lance aussi.
 
 ## Les apprentissages
 

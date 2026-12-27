@@ -11,6 +11,8 @@ Comment l'équipe travaille avec des agents à partir des specs. La constitution
 | `AGENTS.md` | Constitution : specs, commandes, règles du projet, prêt et terminé, 100 lignes au plus |
 | `<dossier>/AGENTS.md` | Règles d'un dossier (API, base de données, interface), lues quand on y travaille |
 | `CLAUDE.md` et autres | Un lien vers l'`AGENTS.md` du même dossier, jamais une deuxième version des règles |
+| `docs/workflows.md` | Ce qu'un ticket suit une fois pris : analyses, implémentations, vérifications, corrections, fin |
+| `docs/agents/` | Un rôle par fichier (analyste, développeur, relecteurs, testeur), lu par l'agent qui tient l'étape |
 | `docs/learnings/` | Apprentissages (`LRN-NNN`), un par fichier, avec leur index |
 | `specs/requirements/decisions/` | Décisions d'architecture (`ADR-NNN`), une par fichier |
 
@@ -42,6 +44,7 @@ Trente minutes en équipe, une fois par mois :
 - [ ] relire `AGENTS.md` et les règles des dossiers : retirer celles qui ne correspondent plus au code ;
 - [ ] chercher les règles qui se contredisent, et trancher dans une PR ;
 - [ ] relire l'index des apprentissages : retirer ceux qui sont devenus faux (leur numéro ne resert jamais) ;
+- [ ] relire les workflows et les rôles : une étape qui ne trouve jamais rien se retire, une remarque que la revue trouve souvent mérite un rôle ;
 - [ ] noter la date de l'audit ci-dessus (`audit.mjs --record`).
 
 ## Signaux d'alarme

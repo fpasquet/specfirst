@@ -10,9 +10,9 @@ node <skill>/scripts/audit.mjs
 
 | Niveau | Ce qui est signalé |
 |---|---|
-| Problème | aucune constitution ; gabarit non rempli ou lien cassé dans un fichier de règles ; registre des apprentissages incohérent ; apprentissage cité mais inconnu |
+| Problème | aucune constitution ; gabarit non rempli ou lien cassé dans un fichier de règles ; registre des apprentissages incohérent ; apprentissage cité mais inconnu ; workflow mal formé (`workflows.md`) |
 | Signal d'alarme | constitution de plus de 150 lignes, règles d'un dossier de plus de 100 lignes ; pas de « Prêt » ou de « Terminé » ; `CLAUDE.md` qui ne renvoie pas à l'`AGENTS.md` voisin ; apprentissage répété sans règle ; registre sans nouvelle entrée depuis 60 jours (`--stale-days`) ; dernier audit il y a plus de 35 jours |
-| Note | constitution de plus de 100 lignes, trous dans la numérotation, apprentissage sans « Où vérifier », registre ou guide encore absent |
+| Note | constitution de plus de 100 lignes, trous dans la numérotation, apprentissage sans « Où vérifier », registre ou guide encore absent ; rôle qu'aucun workflow n'utilise, rôle sans lien dans `.claude/agents/` |
 
 `--strict` ne fait échouer la commande que sur un problème : la CI peut la lancer à chaque PR. Les signaux d'alarme se traitent à l'audit.
 
@@ -25,7 +25,8 @@ Ce qu'aucun script ne voit, et que l'agent prépare pour l'équipe :
 3. **Doublons d'outils** : une règle que le linter, les types ou la CI font déjà respecter se retire.
 4. **Règles ignorées** : un apprentissage devenu règle qui revient encore (`Répétée le` récent) ; la reformuler ou la confier à un outil.
 5. **Apprentissages devenus faux** : les relire depuis l'index, domaine par domaine ; les élaguer (`registres.md` §4).
-6. **Registres muets** : s'il n'y a eu ni apprentissage ni décision depuis deux mois alors que les PR continuent, les PR ne les écrivent plus. En parler.
+6. **Workflows et rôles** : une vérification qui ne trouve jamais rien se retire ; une remarque que la revue des personnes trouve souvent, et qu'aucun rôle ne voit, mérite une consigne de rôle ou un nouveau relecteur (les rétros des PR le disent, skill `tickets`).
+7. **Registres muets** : s'il n'y a eu ni apprentissage ni décision depuis deux mois alors que les PR continuent, les PR ne les écrivent plus. En parler.
 
 Présenter le tout en un tableau : constat, fichier, proposition. Rien ne se modifie sans l'accord de l'équipe ; les changements passent par une PR relue.
 

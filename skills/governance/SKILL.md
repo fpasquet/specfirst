@@ -2,31 +2,33 @@
 name: governance
 description: >-
   Met en place et fait vivre la gouvernance d'un dépôt où des agents développent à partir des specs :
-  constitution courte (AGENTS.md) et règles par dossier, définitions de prêt et de terminé reliées
-  aux identifiants des specs (écrans, règles RF, décisions ADR) et aux contrôles qui les vérifient,
-  registre des apprentissages (LRN), un fichier par piège découvert, cité par le code et les règles.
-  Règle des deux erreurs : un piège se note la première fois et devient une règle la deuxième, dans
-  une PR relue. Audit mensuel : longueur et liens des règles, registres tenus, apprentissages répétés
-  sans règle, citations inconnues, puis relecture des règles périmées ou contradictoires. Utiliser
-  dès que la personne parle de gouvernance, d'AGENTS.md ou de CLAUDE.md, de règles ou consignes pour
-  les agents, de definition of ready ou of done, d'un apprentissage ou d'un piège à noter, d'un agent
-  qui refait la même erreur, ou d'auditer les consignes, même sans dire « gouvernance ».
+  constitution courte (AGENTS.md), définitions de prêt et de terminé reliées aux identifiants des
+  specs et aux contrôles qui les vérifient, workflows des tickets (analyses, implémentations,
+  vérifications en parallèle, corrections, fin) aiguillés par étiquette, un rôle par agent (analyste,
+  développeur, relecteurs, testeur), registre des apprentissages (LRN) cité par le code. Règle des
+  deux erreurs : un piège se note la première fois et devient une règle la deuxième, dans une PR
+  relue. Audit mensuel : règles, registres et workflows, puis relecture des règles périmées ou
+  contradictoires. Utiliser dès que la personne parle de gouvernance, d'AGENTS.md ou de CLAUDE.md, de
+  règles pour les agents, de definition of ready ou of done, de workflow, d'orchestration ou de
+  sous-agents de relecture, d'un piège à noter, d'un agent qui refait la même erreur, ou d'auditer les
+  consignes, même sans dire « gouvernance ».
 license: MIT
 compatibility: >-
   Node 18+ pour les scripts, git pour lister les fichiers du dépôt. Indépendant de l'agent : les règles
   vivent dans AGENTS.md, que les autres noms de fichier (CLAUDE.md…) importent ou relient.
 metadata:
   author: fpasquet
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # Gouvernance d'un dépôt développé avec des agents
 
 Ce skill donne à une équipe des règles courtes que les agents suivent, une mémoire de ce qu'elle a appris, et un rendez-vous pour que l'ensemble reste vrai. Il travaille dans le dépôt de l'application, là où les agents codent, avec ou sans specs ; quand il y a des specs (skills `ui-specs` et `requirements-doc`), il relie les règles à leurs identifiants.
 
-Trois pièces :
+Quatre pièces :
 
 - **la constitution** (`AGENTS.md`), lue à chaque session, avec les règles des dossiers, et les définitions de **prêt** et de **terminé** ;
+- **les workflows** (`docs/workflows.md`) : ce qu'un ticket suit une fois pris, étape par étape, chaque étape tenue par un rôle (`docs/agents/`) ;
 - **les registres** : les apprentissages (`LRN-007`), tenus ici, et les décisions d'architecture (`ADR-003`), tenues par `requirements-doc` ;
 - **l'audit mensuel**, mécanique puis relu.
 
@@ -45,6 +47,7 @@ Trois pièces :
 |---|---|
 | Mettre en place | `references/constitution.md`, puis `README.md`, `CONTRIBUTING.md`, les fichiers de règles existants, les scripts et la CI du dépôt |
 | Noter un apprentissage | `references/registres.md` §1 à §3, l'index du registre |
+| Workflows et rôles | `references/workflows.md`, la sortie de `workflows.mjs`, les sous-agents et consignes de relecture existants |
 | Ajouter une règle | `references/registres.md` §3, `references/constitution.md` §1 et §5, les fichiers de règles qui portent sur le même sujet |
 | Auditer | `references/audit.md`, la sortie d'`audit.mjs`, les fichiers de règles, l'index du registre |
 
@@ -55,6 +58,8 @@ Trois pièces :
 | `AGENTS.md` | Constitution, à la racine, 100 lignes au plus (gabarit `templates/constitution.md`) |
 | `<dossier>/AGENTS.md` | Règles d'un dossier, 100 lignes au plus |
 | `CLAUDE.md`, `GEMINI.md`… | Lien symbolique vers l'`AGENTS.md` du même dossier, ou une ligne qui l'importe (`@AGENTS.md`) |
+| `docs/workflows.md` | Workflows des tickets, dans le cadre en cinq temps (gabarit `templates/workflows.md`) |
+| `docs/agents/<rôle>.md` | Un rôle : ce qu'il reçoit, ses droits, sa méthode, ce qu'il rend (gabarits `templates/agents/`) ; `.claude/agents/<rôle>.md` en est un lien pour Claude Code |
 | `docs/learnings/LRN-NNN-<sujet>.md` | Un apprentissage (gabarit `templates/learning.md`) ; `README.md` du dossier porte l'index généré |
 | `docs/gouvernance.md` | Guide de l'équipe et date du dernier audit (gabarit `templates/gouvernance.md`) |
 
@@ -69,6 +74,15 @@ Suivre `references/constitution.md` §4 :
 3. **Prêt et terminé** reprennent les identifiants et les contrôles des specs quand le projet en a (`constitution.md` §3) ; sinon, seulement ce que l'équipe exige déjà. Ne rien inventer qu'elle ne fera pas.
 4. **Écrire après accord**, dans une PR relue par une personne. Le registre des apprentissages naît au premier piège.
 5. **Contrôler** : `node <skill>/scripts/audit.mjs` ne signale aucun problème.
+
+## Workflows et rôles
+
+Quand l'équipe veut répartir un ticket entre plusieurs agents (une analyse avant le code, des relectures et une recette après), suivre `references/workflows.md` :
+
+1. **Un cadre fixe de cinq temps** : Analyses (l'une après l'autre), Implémentations (la première obligatoire), Vérifications (en parallèle), Corrections (manuelles, ou automatiques en 1 ou 2 tours), Fin (PR en brouillon, ou prête pour revue quand plus rien n'est à corriger). Pas de graphe libre.
+2. **Un workflow par type de ticket** qui en a vraiment besoin, choisi par l'étiquette du ticket ; un seul « par défaut ». Commencer par un seul workflow.
+3. **Un rôle par étape**, copié de `templates/agents/` dans `docs/agents/` et adapté au dépôt. Tous les rôles sauf le développeur sont en lecture seule, et chaque étape démarre dans un contexte neuf.
+4. **Contrôler** : `node <skill>/scripts/workflows.mjs --strict` ; `--labels bug` donne le workflow d'un ticket, étape par étape. Le skill `tickets` le suit pour prendre et finir un ticket.
 
 ## Noter un apprentissage
 
@@ -111,13 +125,19 @@ Une fois par mois, ou quand `audit.mjs` signale que le dernier audit date de plu
 | `references/audit.md` | Audit mensuel : partie automatique, partie relue, signaux d'alarme et remèdes |
 | `templates/constitution.md` | Gabarit d'`AGENTS.md`, avec prêt et terminé reliés aux specs |
 | `templates/learning.md` | Gabarit d'un apprentissage |
+| `references/workflows.md` | Cadre en cinq temps, aiguillage, rôles et leurs droits, remarques et corrections, fin, mise en place |
+| `templates/workflows.md` | Gabarit de `docs/workflows.md` : Standard, Bug, Sécurité |
+| `templates/agents/` | Rôles : `analyste`, `developpeur`, `relecteur-specs`, `testeur`, `relecteur-securite` |
 | `templates/gouvernance.md` | Guide de l'équipe : où sont les règles, registres, deux erreurs, audit, signaux |
 | `scripts/learnings.mjs` | Nouvel apprentissage (`--new`), erreur répétée (`--repeat`), index et contrôles du registre |
 | `scripts/audit.mjs` | Partie automatique de l'audit ; `--record` date l'audit |
+| `scripts/workflows.mjs` | Contrôle des workflows ; `--labels` donne le workflow d'un ticket, étape par étape |
+| `scripts/flows.mjs` | Lecture et contrôle de `docs/workflows.md`, partagés par `workflows.mjs` et `audit.mjs` |
 | `scripts/registers.mjs` | Lecture des registres et des fichiers du dépôt, partagée par les deux scripts |
 
 ## Ce que ce skill ne fait pas
 
 - Il n'écrit pas les décisions d'architecture : `requirements-doc` tient leur registre.
 - Il n'impose pas de règle que l'équipe n'a pas validée : il propose, une personne relit la PR.
-- Il ne recopie pas la configuration des outils dans les règles, et ne règle ni les permissions ni les hooks d'un agent en particulier.
+- Il ne recopie pas la configuration des outils dans les règles, et ne règle ni les permissions ni les hooks d'un agent en particulier : il dit ce qu'ils devraient bloquer (secrets, écritures des rôles en lecture seule).
+- Il n'exécute pas les workflows : le skill `tickets` les suit, et l'agent lance les rôles comme sous-agents s'il le peut, sinon en nouvelles sessions.

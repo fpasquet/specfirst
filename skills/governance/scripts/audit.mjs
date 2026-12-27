@@ -9,7 +9,8 @@
  * Problèmes (code de sortie 1 avec --strict, pour la CI) :
  *   - aucune constitution (AGENTS.md, sinon CLAUDE.md, à la racine) ;
  *   - gabarit non rempli ({{…}}) ou lien relatif cassé dans un fichier de règles (AGENTS.md, CLAUDE.md, GEMINI.md) ;
- *   - registre des apprentissages incohérent, ou apprentissage cité mais absent du registre.
+ *   - registre des apprentissages incohérent, ou apprentissage cité mais absent du registre ;
+ *   - workflow mal formé dans docs/workflows.md (mêmes contrôles que workflows.mjs).
  * Signaux d'alarme (jamais bloquants) :
  *   - constitution de plus de 150 lignes, fichier de règles d'un dossier de plus de 100 lignes ;
  *   - pas de définition de prêt ou de terminé dans la constitution ;
@@ -21,6 +22,7 @@
  */
 import { existsSync, lstatSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+import { checkWorkflows, readClaudeAgents, readRoles, readWorkflows, WORKFLOWS_FILE } from './flows.mjs';
 import { citations, daysBetween, decisionRegisters, findLearningsDir, parseDate, posix, readLearnings, registerProblems, repeatedWithoutRule, repoFiles, repoRoot, showDate, today } from './registers.mjs';
 
 const args = process.argv.slice(2);
@@ -123,6 +125,16 @@ for (const d of decisions) {
   freshness('Decisions', d.last, d.dir);
 }
 
+// ---------- Workflows ----------
+const workflows = readWorkflows(root);
+if (workflows) {
+  const roles = readRoles(root);
+  const checked = checkWorkflows(workflows, roles, { claudeAgents: readClaudeAgents(root) });
+  problems.push(...checked.problems);
+  notes.push(...checked.notes);
+  summary.push(`Workflows: ${workflows.length} in ${WORKFLOWS_FILE}, ${roles.size} role(s) (workflows.mjs --labels gives the one of a ticket).`);
+}
+
 // ---------- Dernier audit ----------
 if (existsSync(join(root, GUIDE))) {
   const last = parseDate(read(GUIDE).match(LAST_AUDIT)?.[2]);
@@ -138,7 +150,7 @@ const toRead = [
   'learnings now wrong or outdated (prune them; their number is never reused)',
 ];
 if (args.includes('--json')) {
-  console.log(JSON.stringify({ constitution: constitution ?? null, ruleFiles, learnings: learnings.length, decisions, problems, alarms, notes, toRead }, null, 2));
+  console.log(JSON.stringify({ constitution: constitution ?? null, ruleFiles, learnings: learnings.length, decisions, workflows: workflows?.length ?? 0, problems, alarms, notes, toRead }, null, 2));
 } else {
   summary.forEach((line) => console.log(line));
   if (problems.length) {

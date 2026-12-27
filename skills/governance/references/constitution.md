@@ -9,6 +9,7 @@
 - **Une règle a une raison** : une phrase, ou l'apprentissage qui l'a fait naître (`LRN-007`). Sans raison, elle ne se discute pas à l'audit et ne se retire jamais.
 - **Pas de règle de politesse ni d'emphase** (« IMPORTANT », majuscules, répétitions) : une règle claire suffit, et une règle ignorée se confie à un outil.
 - **La langue est celle de l'équipe.** Commandes et chemins tels qu'on les tape.
+- **Les secrets ne se lisent pas** : la constitution interdit de lire, d'afficher ou de committer un secret (`.env*` sauf `.env.example`, clés, jetons). Quand l'agent le permet, ses réglages bloquent ces lectures ; la règle reste pour les agents qui n'en ont pas.
 
 ## 2. Règles des dossiers
 
@@ -40,12 +41,15 @@ Les deux définitions s'écrivent dans la constitution, reliées aux identifiant
 | Décision prise en codant → ADR proposée ; piège découvert → apprentissage | relecture de la PR |
 | Statut des écrans livrés proposé dans les specs | `status.mjs --set e2=done` (`ui-specs`) |
 
+Le **workflow** du ticket (qui analyse, qui vérifie, corrections, fin) n'est pas dans la constitution : il est dans `docs/workflows.md`, que la section « Terminé » cite (`workflows.md`).
+
 Adapter ces listes au projet : retirer ce qui ne s'applique pas (pas de specs UI, pas de cahier des charges), ajouter ce que l'équipe exige déjà (relecture de sécurité pour l'authentification, test de non-régression pour la base). Ne rien inventer que l'équipe ne fera pas.
 
 ## 4. Mettre en place
 
-1. **Lire le dépôt** : `README.md`, `CONTRIBUTING.md`, les `AGENTS.md` et `CLAUDE.md` existants, les scripts du `package.json` ou du `Makefile`, la CI, l'emplacement des specs. Une règle existante qui tient se garde, reformulée au besoin.
-2. **Proposer** la constitution remplie, les règles des dossiers qui se justifient déjà, et le guide de l'équipe (`templates/gouvernance.md` dans `docs/gouvernance.md`) ; montrer ce qui est retiré d'un fichier existant et pourquoi.
+1. **Lire le dépôt** : `README.md`, `CONTRIBUTING.md`, les `AGENTS.md` et `CLAUDE.md` existants, les scripts du `package.json` ou du `Makefile`, la CI, le modèle de PR, la configuration de commitlint, l'emplacement des specs. Une règle existante qui tient se garde, reformulée au besoin.
+   Relever aussi les **conventions** : langue, format des commits, sections de la PR, mot-clé qui ferme un ticket, nom des branches, automatismes (hooks, CI). Chacune se présente avec le fichier et la phrase d'où elle vient (« Commits : Conventional Commits, `commitlint.config.mjs` ») ; une convention qu'un outil vérifie déjà ne s'écrit pas, la constitution renvoie à sa configuration.
+2. **Proposer** la constitution remplie, les règles des dossiers qui se justifient déjà, le guide de l'équipe (`templates/gouvernance.md` dans `docs/gouvernance.md`) et, si l'équipe veut répartir le travail entre plusieurs agents, ses workflows et leurs rôles (`workflows.md` §4) ; montrer ce qui est retiré d'un fichier existant et pourquoi. Des sous-agents ou consignes de relecture qui existent déjà deviennent des rôles de `docs/agents/`, plutôt que de rester à côté.
 3. **Écrire après accord**, dans une PR relue par une personne de l'équipe. Créer le registre des apprentissages au premier piège, pas avant.
 4. **Contrôler** : `audit.mjs` ne signale aucun problème.
 

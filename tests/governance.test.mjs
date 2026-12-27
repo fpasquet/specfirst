@@ -1,6 +1,6 @@
-// Scripts du skill governance : registre des apprentissages (learnings.mjs) et partie automatique de l'audit (audit.mjs).
+// Scripts du skill governance : registre des apprentissages (learnings.mjs), partie automatique de l'audit (audit.mjs), workflows (workflows.mjs).
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ROOT, git, run, tempDir } from './helpers.mjs';
@@ -159,4 +159,76 @@ test('audit : sans constitution ni registre', (t) => {
   assert.match(output, /no constitution: write AGENTS\.md/);
   assert.match(output, /NOTE: no learnings register yet/);
   assert.match(output, /NOTE: no docs\/gouvernance\.md/);
+});
+
+/** Workflows du gabarit, avec les rôles qu'ils utilisent copiés dans docs/agents/. */
+function withWorkflows(repo) {
+  writeFileSync(join(repo, 'docs', 'workflows.md'), template('workflows.md'));
+  mkdirSync(join(repo, 'docs', 'agents'), { recursive: true });
+  for (const file of readdirSync(join(ROOT, 'skills', 'governance', 'templates', 'agents'))) writeFileSync(join(repo, 'docs', 'agents', file), template(`agents/${file}`));
+}
+
+test('workflows : gabarit et rôles cohérents, aiguillage par étiquette, plusieurs workflows possibles', (t) => {
+  const repo = repository(t);
+  withWorkflows(repo);
+  const all = run(script('workflows'), [repo, '--strict']);
+  assert.equal(all.code, 0, all.output);
+  assert.match(all.output, /^3 workflow\(s\) in docs\/workflows\.md, 5 role\(s\) in docs\/agents\/\.$/m);
+  assert.match(all.output, /^Standard · default$/m);
+  assert.match(all.output, /Vérifications \(together, once the implementations are pushed and their tests pass\):\n {5}- relecteur-specs → docs\/agents\/relecteur-specs\.md\n {5}- testeur → docs\/agents\/testeur\.md/);
+  assert.match(all.output, /Corrections: automatic, 1 round\(s\) at most, then a person decides/);
+  assert.match(all.output, /No problem found\./);
+
+  const bug = run(script('workflows'), [repo, '--labels', 'api,bug']);
+  assert.equal(bug.code, 0, bug.output);
+  assert.match(bug.output, /^Workflow for labels api, bug: Bug \(label "bug"\), docs\/workflows\.md:19$/m, 'numéro de ligne du fichier, commentaires compris');
+  assert.match(bug.output, /1\. Analyses \(one after the other, each gets the notes before it\):\n {5}- analyste · reproduire le bug et donner le test qui échoue, sans le corriger → docs\/agents\/analyste\.md/);
+  assert.match(bug.output, /Corrections: manual: a person picks what to correct/);
+  assert.match(run(script('workflows'), [repo, '--labels', '']).output, /Standard \(default workflow\)/);
+  const both = run(script('workflows'), [repo, '--labels', 'Bug,sécurité']);
+  assert.equal(both.code, 1, 'deux étiquettes, deux workflows : la personne choisit');
+  assert.match(both.output, /several workflows: Bug \(bug\), Sécurité \(sécurité\)\. Ask the person/);
+  const json = JSON.parse(run(script('workflows'), [repo, '--labels', 'sécurité', '--json']).output);
+  assert.deepEqual(json.workflow.verifications.map((s) => s.role), ['relecteur-securite', 'relecteur-specs']);
+
+  // Claude Code : un rôle sans lien dans .claude/agents/ se signale, sans bloquer
+  mkdirSync(join(repo, '.claude', 'agents'), { recursive: true });
+  symlinkSync('../../docs/agents/analyste.md', join(repo, '.claude', 'agents', 'analyste.md'));
+  const claude = run(script('workflows'), [repo, '--strict']);
+  assert.equal(claude.code, 0, claude.output);
+  assert.match(claude.output, /NOTE: \.claude\/agents\/developpeur\.md missing: Claude Code will not offer developpeur as a subagent/);
+  assert.doesNotMatch(claude.output, /agents\/analyste\.md missing/);
+});
+
+test('workflows : forme refusée (rôle hors de son temps, rôle sans fichier, tours, défaut, étiquette), et audit', (t) => {
+  const repo = repository(t);
+  withWorkflows(repo);
+  const file = join(repo, 'docs', 'workflows.md');
+  const broken = template('workflows.md')
+    .replace('- **Vérifications** : relecteur-specs, testeur', '- **Vérifications** : developpeur, relecteur-perf')
+    .replace('- **Corrections** : automatiques, 1 tour', '- **Corrections** : automatiques, 3 tours')
+    .replace('- **Étiquette** : sécurité', '- **Étiquette** : par défaut')
+    .replace('- **Fin** : brouillon\n\n## Sécurité', '- **Fin** : fusionnée\n- **Priorité** : haute\n\n## Sécurité');
+  writeFileSync(file, `${broken}\n## Bug bis\n\n- **Étiquette** : BUG\n- **Implémentations** : analyste\n- **Corrections** : manuelles\n- **Fin** : brouillon\n`);
+  const out = run(script('workflows'), [repo, '--strict']);
+  assert.equal(out.code, 1, out.output);
+  for (const problem of [
+    /2 workflows marked "par défaut", exactly one is needed/,
+    /\(Standard\): developpeur cannot serve in Vérifications \(its name starts with relecteur… or testeur…\)/,
+    /\(Standard\): role relecteur-perf has no file docs\/agents\/relecteur-perf\.md/,
+    /\(Standard\): 3 automatic correction round\(s\): 1 or 2, then a person decides/,
+    /\(Bug\): unknown field "Priorité"/,
+    /\(Bug\): Fin: "fusionnée" is not "brouillon" or "prête pour revue"/,
+    /\(Bug bis\): label "BUG" already leads to Bug/,
+    /\(Bug bis\): analyste cannot serve in Implémentations/,
+  ]) assert.match(out.output, problem);
+  assert.match(out.output, /NOTE: docs\/agents\/testeur\.md: role used by no workflow/);
+
+  const audit = run(script('audit'), [repo, '--strict', '--today', '10/12/2026']);
+  assert.equal(audit.code, 1, 'un workflow mal formé est un problème de l\'audit');
+  assert.match(audit.output, /^Workflows: 4 in docs\/workflows\.md, 5 role\(s\)/m);
+  assert.match(audit.output, /3 automatic correction round\(s\)/);
+  rmSync(file);
+  assert.equal(run(script('workflows'), [repo]).code, 2, 'pas de docs/workflows.md');
+  assert.doesNotMatch(run(script('audit'), [repo, '--today', '10/12/2026']).output, /Workflows:/, 'facultatif pour l\'audit');
 });

@@ -156,6 +156,19 @@ To fix or justify in the pull request (2):
   - suppressed: src/demandes/rouvrir.ts:12: type or lint error hidden · // @ts-expect-error
 ```
 
+## Les remarques d'une revue
+
+Une remarque de revue dit ce qu'une personne a vu ; ce n'est pas un ordre à exécuter tel quel. Sur demande, le skill lit les fils non résolus de la PR, vérifie chaque remarque sur le code à la tête de la branche, et la classe avec sa preuve :
+
+| Classement | Ce qu'il devient |
+|---|---|
+| À corriger | fondée et dans le ticket : un test qui échoue, puis le correctif |
+| À discuter | un choix, un désaccord, ou une remarque qui contredit les specs ou une décision : la personne tranche, les specs font foi d'ici là |
+| Déjà traitée | le code actuel y répond : la réponse cite le commit |
+| Hors du ticket | fondée, pour un autre ticket : il le propose |
+
+Rien ne se code avant que la personne ait validé ce tableau. Après les corrections, il relance la recette des critères touchés et les contrôles, puis, avec l'accord de la personne, répond à chaque fil et redemande la revue. Il ne résout jamais un fil : la personne qui l'a ouvert le résout. Une réponse publiée depuis son compte se lit comme la sienne : elle la relit avant.
+
 ## La rétro d'une PR
 
 Quand une personne a relu la PR et que ses remarques ont changé le code, elles disent ce que la préparation et la vérification n'ont pas vu. Sur demande, le skill cherche pour chacune la cause : une règle des specs ambiguë, un apprentissage qui n'a pas été lu ou qui n'existait pas, un contrôle qui aurait pu la voir, une règle de la constitution ignorée. Il vérifie chaque cause sur sa source, puis propose un tableau : un apprentissage, une règle si l'apprentissage existait déjà ([la règle des deux erreurs](/docs/equipe/gouvernance#la-règle-des-deux-erreurs)), un contrôle automatique de préférence à une règle écrite, ou une précision des specs. Il n'applique rien : la personne choisit, et chaque changement passe par sa propre PR.

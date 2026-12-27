@@ -3,7 +3,7 @@
  * Registre des décisions d'architecture (ADR) : un fichier par décision dans <projet>/requirements/decisions/
  * (references/decisions.md). Le cahier des charges les reprend toutes en 6.7 : build.mjs écrit leur index.
  *
- * Usage : node decisions.mjs <projet>/requirements [--code apps,packages] [--strict] [--json]
+ * Usage : node decisions.mjs <projet>/requirements [--code apps,packages] [--base origin/main] [--strict] [--json]
  *         node decisions.mjs <projet>/requirements --new "File de messages et workers"
  *         node decisions.mjs <projet>/requirements --accepted [--json]
  *
@@ -17,6 +17,9 @@
  * git, node_modules, dist… et le Markdown (l'export du cahier des charges cite toutes les décisions) sont écartés.
  * Code de sortie 1 si le registre est incohérent ; avec --strict (CI), aussi pour une citation signalée.
  *
+ * --base <ref> : les décisions acceptées sur la branche, depuis son point de départ avec <ref> (nouvelles, ou passées
+ * à « acceptée »), sont rappelées en note : seule une personne accepte une décision, la PR dit qui. Jamais un échec.
+ *
  * --new "Titre" : crée decisions/ADR-NNN-<sujet>.md (numéro suivant) depuis templates/decision.md, au statut
  * « proposée », daté du jour. La personne l'accepte ; le statut passe alors à « acceptée ».
  *
@@ -28,13 +31,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADR_ID, DECISIONS_DIR, nextId, readDecisions, registerProblems, subject, writeDecisionsIndex } from './adr.mjs';
+import { ADR_ID, DECISIONS_DIR, nextId, readDecisions, registerProblems, statusOf, subject, writeDecisionsIndex } from './adr.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
 const root = args[0] && !args[0].startsWith('--') ? resolve(args[0]) : null;
 if (!root || !existsSync(join(root, 'sources'))) {
-  console.error('Usage: node decisions.mjs <projet>/requirements [--code apps,packages] [--strict] [--json]\n       node decisions.mjs <projet>/requirements --new "Titre"\n       node decisions.mjs <projet>/requirements --accepted [--json]   (the folder must contain sources/)');
+  console.error('Usage: node decisions.mjs <projet>/requirements [--code apps,packages] [--base origin/main] [--strict] [--json]\n       node decisions.mjs <projet>/requirements --new "Titre"\n       node decisions.mjs <projet>/requirements --accepted [--json]   (the folder must contain sources/)');
   process.exit(2);
 }
 const posix = (path) => path.split(sep).join('/');
@@ -138,9 +141,36 @@ for (const [id, where] of citations) {
   else if (d.status === 'proposée') flagged.push({ id, kind: 'proposed', where, message: `${id} is still proposed: a person accepts it before the code that applies it merges` });
 }
 
+// ---------- Décisions acceptées sur la branche (--base) ----------
+const acceptedOnBranch = []; // { id, title, before }
+if (args.includes('--base')) {
+  const base = valueOf('--base');
+  const git = (...a) => {
+    try {
+      return execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch {
+      return null;
+    }
+  };
+  const from = repo && base && !base.startsWith('--') ? git('merge-base', base, 'HEAD')?.trim() : null;
+  if (!from) notes.push(`--base ${base ?? ''}: no common commit with HEAD${repo ? ` (fetch it first: git fetch origin ${base ?? 'main'})` : ', not a git repository'}; decisions accepted on the branch not compared`);
+  else {
+    const dir = posix(relative(repo, join(root, DECISIONS_DIR)));
+    const before = new Map(); // id → statut au point de départ
+    for (const path of (git('ls-tree', '--name-only', `${from}:${dir}`) ?? '').split('\n').filter((f) => f.endsWith('.md'))) {
+      const text = git('show', `${from}:${dir}/${path}`) ?? '';
+      const id = text.match(/^# +(ADR-\d{3}) +·/m)?.[1];
+      if (id) before.set(id, statusOf(text));
+    }
+    for (const d of decisions) if (d.id && d.status === 'acceptée' && before.get(d.id) !== 'acceptée') acceptedOnBranch.push({ id: d.id, title: d.title, before: before.get(d.id) ?? null });
+    for (const d of acceptedOnBranch)
+      notes.push(`${d.id} ${d.before ? `became accepted on this branch (${d.before} at ${base})` : 'is new and already accepted on this branch'}: only a person accepts a decision, the pull request says who did`);
+  }
+}
+
 // ---------- Rapport ----------
 if (args.includes('--json')) {
-  console.log(JSON.stringify({ decisions: decisions.map(({ sections, ...d }) => d), problems, notes, scanned, citations: Object.fromEntries(citations), flagged }, null, 2));
+  console.log(JSON.stringify({ decisions: decisions.map(({ sections, ...d }) => d), problems, notes, scanned, citations: Object.fromEntries(citations), flagged, acceptedOnBranch }, null, 2));
 } else {
   console.log(`Decisions in ${shown(join(root, DECISIONS_DIR))}: ${decisions.length}${counts.length ? ` (${counts.join(', ')})` : ''}${written ? ', index written' : ''}.`);
   if (codeRoots.length) console.log(`Code: ${scanned} file(s) scanned, ${citations.size} decision(s) cited${citations.size ? ` (${[...citations.keys()].sort().join(', ')})` : ''}.`);

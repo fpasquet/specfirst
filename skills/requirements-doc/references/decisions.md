@@ -82,9 +82,12 @@ Là où il applique une décision qui ne se devine pas, le code la cite en comme
 node <skill>/scripts/decisions.mjs <projet>/requirements                     # specs dans l'application : tout le dépôt
 node <skill>/scripts/decisions.mjs <projet>/requirements --code ../<app>     # depuis un dépôt de specs
 node <skill>/scripts/decisions.mjs <projet>/requirements --strict            # CI : code de sortie 1 si une citation est signalée
+node <skill>/scripts/decisions.mjs <projet>/requirements --base origin/main  # rappelle les décisions acceptées sur la branche
 ```
 
 Le script signale une décision citée qui n'existe pas, une décision remplacée ou abandonnée que le code suit encore, et une décision encore proposée : en CI (`--strict`, modèles de CI de l'application, `templates/ci/` du skill `ui-specs`), une PR qui applique une décision non acceptée ne passe pas. Le Markdown n'est pas lu : l'export cite toutes les décisions, remplacées comprises.
+
+Seule une personne accepte une décision. Avec `--base <branche>`, le script rappelle en note chaque décision acceptée sur la branche depuis son point de départ, nouvelle ou passée de « proposée » à « acceptée » : la PR dit qui l'a acceptée. Ce n'est jamais un échec, même avec `--strict`.
 
 Ce qu'un relecteur confronte au diff : `decisions.mjs <projet>/requirements --accepted` liste les seules décisions acceptées (identifiant, titre, fichier, début de la décision), sans rien écrire, pas même l'index ; `--json` pour un script. Le rôle `relecteur-decisions` du skill `governance` en part pour rendre, décision par décision, respectée, enfreinte, non concernée ou à vérifier.
 

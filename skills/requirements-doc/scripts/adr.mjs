@@ -25,6 +25,11 @@ const SECTIONS = ['Contexte', 'Décision', 'Options écartées', 'Conséquences'
 const REQUIRED = ['Contexte', 'Décision', 'Conséquences'];
 
 const field = (text, label) => text.match(new RegExp(`^[-*] +\\*\\*${label}\\*\\* *: *(.+?) *$`, 'mi'))?.[1] ?? null;
+/** Statut d'une décision d'après le texte de son fichier : l'un de STATUSES, ou null. */
+export const statusOf = (text) => {
+  const statusText = field(text.replace(/<!--[\s\S]*?-->/g, ''), 'Statut') ?? '';
+  return STATUSES.find((s) => statusText.toLowerCase().startsWith(s)) ?? null;
+};
 const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Sujet d'un titre pour le nom de fichier : minuscules, sans accents, mots reliés par des tirets. */

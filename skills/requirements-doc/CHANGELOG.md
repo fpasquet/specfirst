@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 9.2.0 · 27/12/2026
+
+- `decisions.mjs --base <branche>` rappelle en note chaque décision acceptée sur la branche depuis son point de départ, nouvelle ou passée de « proposée » à « acceptée » : seule une personne accepte, la PR dit qui. Jamais un échec, même avec `--strict`.
+
 ## 9.1.0 · 27/12/2026
 
 - `decisions.mjs --accepted` liste les seules décisions acceptées (identifiant, titre, fichier, début de la décision), sans rien écrire, pas même l'index ; `--json` pour un script. Le rôle `relecteur-decisions` du skill `governance` en part pour confronter le diff aux décisions.

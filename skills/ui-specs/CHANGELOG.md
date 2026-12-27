@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.9.1 · 27/12/2026
+
+- Gabarit 4.4.1 : une page de specs dont la bibliothèque d'icônes (Lucide) n'a pas pu se charger reste utilisable, sans ses icônes, que `capture.mjs` signale. Avant, l'échec arrêtait le script de la page : le parcours ne s'isolait plus (`parcours.html?step=`), ce que voyait la recette de conformité d'`ui-audit`.
+
 ## 7.9.0 · 26/12/2026
 
 - Exemples des règles : sous une règle, des sous-puces « Étant donné …, quand …, alors … » (ou « Given …, when …, then … »), contrôlées au build, affichées sous la règle et reprises sous son critère dans le ticket parent (`redaction-specs.md` §2). Nouveau script `scenarios.mjs` : un fichier Gherkin `.feature` par fonctionnalité, un scénario par exemple, étiqueté par sa règle (`@RF-DEMA-01`). `trace.mjs` compte un scénario comme un test, et `--screen` dit combien de tests citent une règle pour combien d'exemples (`developpements.md` §4).

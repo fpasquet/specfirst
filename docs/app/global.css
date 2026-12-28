@@ -57,12 +57,21 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-/* Blocs de texte (en-têtes des scripts, arborescences) : retour à la ligne plutôt qu'un défilement horizontal ; le code
-   garde ses lignes */
-pre:has(> code.language-text) {
+/* Blocs de texte et de prose (en-têtes des scripts, arborescences, Markdown, MDX) : retour à la ligne plutôt qu'un
+   défilement horizontal ; le code garde ses lignes */
+pre:has(> code:is(.language-text, .language-markdown, .language-mdx)) {
   width: 100%;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+
+/* En-têtes des scripts (lib/code-highlight.ts) : une ligne trop longue reprend sous sa description, comme dans une page
+   de manuel ; le retrait ne dépasse pas la moitié du bloc (cqi : la largeur du bloc), pour les écrans étroits */
+.shiki pre:has(> code.language-text) .line {
+  --hang-width: min(var(--hang, 0ch), 50cqi);
+  padding-left: calc(var(--padding-left) + var(--hang-width));
+  text-indent: calc(-1 * var(--hang-width));
 }
 
 /* Citations (demandes adressées à l'agent) : le texte porte déjà ses guillemets français */

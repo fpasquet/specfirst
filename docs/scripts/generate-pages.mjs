@@ -36,13 +36,32 @@ function escapeText(markdown) {
         fence = fence ? null : marker;
         return line;
       }
-      if (fence) return line;
-      return line
-        .split(/(`+[^`]*`+)/)
-        .map((part, i) => (i % 2 ? part : part.replace(/</g, '&lt;')))
-        .join('');
+      return fence ? line : escapeInline(line);
     })
     .join('\n');
+}
+
+/** Échappe les « < » d'une ligne hors de ses portions de code : une portion s'ouvre sur une suite d'accents graves et se
+ * ferme sur une suite de même longueur ; un accent grave précédé d'une barre oblique inverse n'ouvre rien. */
+function escapeInline(line) {
+  let out = '';
+  for (let i = 0; i < line.length; ) {
+    if (line[i] === '\\') {
+      out += line.slice(i, i + 2);
+      i += 2;
+    } else if (line[i] === '`') {
+      const run = /^`+/.exec(line.slice(i))[0];
+      const close = new RegExp(`(?<!\`)${run}(?!\`)`, 'g');
+      close.lastIndex = i + run.length;
+      const end = close.exec(line) ? close.lastIndex : i + run.length;
+      out += line.slice(i, end);
+      i = end;
+    } else {
+      out += line[i] === '<' ? '&lt;' : line[i];
+      i += 1;
+    }
+  }
+  return out;
 }
 
 /** Frontmatter YAML de la page : valeurs simples, toujours quotées. */
@@ -168,13 +187,13 @@ function mdxPage() {
     .sort();
   let body =
     "Les specs s'écrivent en MDX : le texte d'un écran dans un fichier `.mdx`, chacune de ses maquettes dans un fichier HTML à part. Une relecture lit le texte comme un document, et un diff montre une phrase changée sans la noyer dans le balisage des maquettes. `build.mjs` rend ces sources en pages HTML, qui ne se committent pas. `split.mjs` écrit les sources d'une nouvelle fonctionnalité dans ce format. Seules les sections libres (écarts…) s'écrivent en HTML. Un projet d'avant \`ui-specs\` 4.0.0, aux sources HTML, se convertit avec \`ui-specs\` 4.x : `build.mjs` refuse ses sources HTML.\n" +
-    `\n## Les fichiers d'une fonctionnalité\n\nLa fonctionnalité « demandes » de l'exemple Orbe, dans \`ui/sources/demandes/\` :\n\n\`\`\`text\n${tree.join('\n')}\n\`\`\`\n` +
+    `\n## Les fichiers d'une fonctionnalité\n\nLa fonctionnalité « demandes » de l'exemple Orbe, dans \`ui/sources/demandes/\` :\n\n\`\`\`text title="ui/sources/demandes/"\n${tree.join('\n')}\n\`\`\`\n` +
     "\nLe préfixe numérique donne l'ordre des sections dans la page de la fonctionnalité ; le nom dit le genre de la source. Chaque maquette est un fichier HTML dont l'élément racine porte `data-frame=\"e2-desktop\"`.\n" +
-    `\n## Un état d'écran\n\n\`030-e2.mdx\`, tel qu'il est dans l'exemple :\n\n\`\`\`mdx\n${read(`${feature}/030-e2.mdx`).trim()}\n\`\`\`\n` +
-    `\n## Le brief du projet\n\n\`sources/brief.mdx\`, facultatif, s'affiche sur l'accueil du site : le contexte, les objectifs, le périmètre et les contraintes, en une page. Celui de l'exemple :\n\n\`\`\`mdx\n${read('examples/orbe/ui/sources/brief.mdx').trim()}\n\`\`\`\n` +
+    `\n## Un état d'écran\n\n\`030-e2.mdx\`, tel qu'il est dans l'exemple :\n\n\`\`\`mdx title="ui/sources/demandes/030-e2.mdx"\n${read(`${feature}/030-e2.mdx`).trim()}\n\`\`\`\n` +
+    `\n## Le brief du projet\n\n\`sources/brief.mdx\`, facultatif, s'affiche sur l'accueil du site : le contexte, les objectifs, le périmètre et les contraintes, en une page. Celui de l'exemple :\n\n\`\`\`mdx title="ui/sources/brief.mdx"\n${read('examples/orbe/ui/sources/brief.mdx').trim()}\n\`\`\`\n` +
     `\n## Frontmatter\n\n${escapeText(schema.description)} Schéma : [\`mdx.schema.json\`](${REPO}/schemas/mdx.schema.json).\n`;
   for (const [name, def] of Object.entries(schema.$defs)) body += `\n### \`${name}\`\n\n${escapeText(def.description)}\n\n${schemaTables(def, schema)}`;
-  body += `\n## Règles du format\n\nL'en-tête de [\`mdx.mjs\`](${REPO}/shared/scripts/mdx.mjs), qui lit les sources et refuse tout écart, avec le fichier et la ligne :\n\n\`\`\`text\n${scriptHeader(read('shared/scripts/mdx.mjs'))}\n\`\`\`\n`;
+  body += `\n## Règles du format\n\nL'en-tête de [\`mdx.mjs\`](${REPO}/shared/scripts/mdx.mjs), qui lit les sources et refuse tout écart, avec le fichier et la ligne :\n\n${escapeText(headerMarkdown(scriptHeader(read('shared/scripts/mdx.mjs'))))}\n`;
   return frontmatter({ title: 'Sources MDX', description: "Le format des sources des specs : le texte en MDX, chaque maquette dans son fichier HTML.", source: 'shared/scripts/mdx.mjs' }) + body;
 }
 
@@ -206,11 +225,156 @@ function reflow(text) {
   return lines.join('\n');
 }
 
+/**
+ * En-tête d'un script en Markdown : ses paragraphes de prose en texte, qui revient à la ligne comme le reste de la page,
+ * et le reste (usage, options, fichiers) dans des blocs ```text usage, que lib/code-highlight.ts colore.
+ */
+function headerMarkdown(header) {
+  const parts = [];
+  let code = [];
+  const flush = () => {
+    if (code.length) parts.push(`\`\`\`text usage\n${code.map(joinUsage).join('\n\n')}\n\`\`\``);
+    code = [];
+  };
+  for (const block of header.split(/\n\s*\n/)) {
+    if (isProse(block)) {
+      flush();
+      parts.push(proseMarkdown(block));
+    } else code.push(block);
+  }
+  flush();
+  return parts.join('\n\n');
+}
+
+const LIST_ITEM = /^\s*([-*•]|\d+[.)])\s/;
+
+/** Recolle à leur élément les lignes de suite d'une liste (« - … » puis « … » plus en retrait), et ramène les éléments
+ * en retrait au bord : une liste dans la prose. */
+function joinListItems(lines) {
+  const out = [];
+  let item = null; // retrait de l'élément en cours
+  for (const line of lines) {
+    const indent = /^\s*/.exec(line)[0].length;
+    if (item !== null && indent > item && !LIST_ITEM.test(line)) {
+      out[out.length - 1] += ` ${line.trim()}`;
+      continue;
+    }
+    item = LIST_ITEM.test(line) ? indent : null;
+    out.push(item === null ? line : line.trimStart());
+  }
+  return out;
+}
+
+/** Colonne où commence la description d'une ligne d'usage (après le terme et au moins deux espaces), ou la suite de
+ * « Usage : » ; null si la ligne n'en a pas. */
+function descriptionColumn(line) {
+  const term = /^\s*\S(?:.*?\S)?\s{2,}(?=\S)/.exec(line);
+  if (term) return term[0].length;
+  const usage = /^(?:Usage|Exemples?)\s*:\s*/.exec(line);
+  return usage ? usage[0].length : null;
+}
+
+/** Recolle à sa ligne la suite d'une description ou d'un usage, renvoyée à la ligne sous sa colonne : le bloc revient
+ * à la ligne de lui-même, à la largeur de l'écran, et aligne la suite sous la colonne (lib/code-highlight.ts). Un terme
+ * qui déborde sur la colonne du tableau n'en est séparé que par une espace : il en reçoit une seconde. */
+function joinUsage(block) {
+  const out = [];
+  let column = null; // colonne de la ligne en cours
+  let table = null; // colonne et retrait des lignes du tableau en cours
+  let row = 0; // retrait de la ligne en cours
+  for (let line of block.split('\n')) {
+    if (!line.trim()) {
+      out.push(line);
+      column = table = null;
+      continue;
+    }
+    const indent = /^\s*/.exec(line)[0].length;
+    const floor = Math.min(column ?? Infinity, table?.column ?? Infinity) - 1;
+    if (out.length && column !== null && indent > row && indent >= floor && !/^\s*(?:[-*•]|\d+[.)]|node|npx|npm|git|gh)\s/.test(line)) {
+      out[out.length - 1] += ` ${line.trim()}`;
+      continue;
+    }
+    if (table && indent === table.indent && descriptionColumn(line) === null) {
+      const term = /^\s*\S+ (?=\S)/.exec(line);
+      if (term && term[0].length >= table.column - 1) line = `${term[0]} ${line.slice(term[0].length)}`;
+    }
+    out.push(line);
+    row = indent;
+    column = descriptionColumn(line);
+    if (column !== null && !/^(?:Usage|Exemples?)\s*:/.test(line)) table = { column: table?.column ?? column, indent };
+    else if (column === null) table = table && indent === table.indent ? table : null;
+  }
+  return out.join('\n');
+}
+
+/** Un paragraphe ou une liste de prose : aucune ligne en retrait (hors suite d'un élément de liste), ni usage, ni
+ * commande, ni simple intitulé (« Sorties : »). */
+function isProse(block) {
+  const lines = joinListItems(block.split('\n'));
+  return (
+    lines.every((line) => !/^\s/.test(line)) &&
+    !/^(Usage|Exemples?)\s*:/.test(lines[0]) &&
+    !lines.some((line) => /^(node|npx|npm|git|gh)\s/.test(line)) &&
+    !(lines.length === 1 && /:\s*$/.test(lines[0]) && lines[0].length <= 60)
+  );
+}
+
+// Dans la prose d'un en-tête : attribut="valeur", chemin (qui peut contenir des <paramètres>, et ne finit pas par le
+// point de la phrase), <paramètre>, { objet }, "clé", --option, fichier
+const PLACEHOLDER = String.raw`<[^<>\s]+>`;
+const CODEISH = new RegExp(
+  [
+    String.raw`[\w-]+="[^"\n]*"`,
+    String.raw`(?:<[^<>\n]{1,60}>|[\w*@~-])(?:${PLACEHOLDER}|[\w.*@/~-])*\/(?:${PLACEHOLDER}|[\w.*@/~-])*(?<!\.)`,
+    String.raw`<[^<>\n]{1,60}>`,
+    String.raw`\{[^{}\n]{0,120}\}`,
+    String.raw`"[^"\s]{1,40}"(?::\s*(?:true|false|null|\d+))?`,
+    String.raw`(?<![\p{L}\p{N}_-])--[a-zA-Z][\w-]*`,
+    String.raw`(?<![\p{L}\p{N}_./-])(?:${PLACEHOLDER}|[\w*@-])(?:${PLACEHOLDER}|[\w.*@-])*\.(?:mjs|cjs|js|ts|tsx|json|mdx?|html|css|png|svg|ya?ml|feature|txt)\b`,
+  ].join('|'),
+  'u',
+);
+
+/** Une ligne de prose en Markdown : les accents graves de l'en-tête gardés, les termes de code mis entre accents graves
+ * (deux termes accolés n'en font qu'un), le reste échappé. */
+function inlineMarkdown(text) {
+  const parts = [];
+  const add = (value, code) => {
+    const last = parts.at(-1);
+    if (last && last.code === code) last.value += value;
+    else if (value) parts.push({ value, code });
+  };
+  text.split(/(`[^`\n]+`)/).forEach((chunk, i) => {
+    if (i % 2) return add(chunk.slice(1, -1), true);
+    chunk.split(new RegExp(`(${CODEISH.source})`, 'u')).forEach((part, j) => add(part, j % 2 === 1));
+  });
+  return parts
+    .map(({ value, code }) => (code ? `\`${value}\`` : value.replace(/[\\`*_[\]{}]/g, '\\$&')))
+    .join('')
+    .replace(/^#/, '\\#');
+}
+
+/** Prose d'un en-tête en Markdown : une ligne par paragraphe, sauf les éléments d'une liste, qui restent ensemble. */
+function proseMarkdown(block) {
+  const lines = joinListItems(block.split('\n'));
+  return lines
+    .map((line, i) => {
+      const md = inlineMarkdown(line.replace(/^•\s/, '- '));
+      return i === 0 ? md : `${LIST_ITEM.test(line) && LIST_ITEM.test(lines[i - 1]) ? '\n' : '\n\n'}${md}`;
+    })
+    .join('');
+}
+
 function scriptsPage() {
   const manifest = JSON.parse(read('shared/manifest.json')).files;
   const section = (title, intro, entries) =>
     `\n## ${title}\n\n${intro}\n` +
-    entries.map(([file, header]) => `\n### \`${file}\`\n\n\`\`\`text\n${header ?? '(pas d’en-tête)'}\n\`\`\`\n`).join('');
+    entries
+      .map(([file, header, owners]) => {
+        const copies = owners ? `\n\nCopié dans ${owners.map((skill) => `\`${skill}\``).join(', ')}.` : '';
+        return `\n### \`${file}\`\n\n${header ? headerMarkdown(header) : 'Pas d’en-tête.'}${copies}\n`;
+      })
+      .join('');
   let body =
     "L'en-tête de chaque script, tiré du code : usage, options et sorties. Les scripts se lancent avec Node 18 ou plus, sans dépendance, depuis la racine du dépôt qui contient les specs (`node <dossier du skill>/scripts/build.mjs specs/ui`), ou de l'application pour `design-system`. Les agents les appellent d'eux-mêmes ; cette page sert à les lancer à la main ou en CI.\n";
   for (const skill of skills) {
@@ -224,7 +388,7 @@ function scriptsPage() {
   }
   const shared = Object.entries(manifest)
     .filter(([path]) => path.startsWith('scripts/'))
-    .map(([path, owners]) => [`${path.slice(8)}`, `${scriptHeader(read(`shared/${path}`))}\n\n(dans ${owners.join(', ')})`]);
+    .map(([path, owners]) => [path.slice(8), scriptHeader(read(`shared/${path}`)), owners]);
   body += section('Communs', 'Une seule source dans `shared/scripts/`, copiée dans chaque skill qui en a besoin.', shared);
   return frontmatter({ title: 'Scripts', description: 'Usage et options des scripts des skills, tirés de leurs en-têtes.', source: 'shared/scripts' }) + escapeText(body);
 }
@@ -237,7 +401,7 @@ function ticketsPage() {
   const lot = index
     ? `\`\`\`text\n${['tickets.json', ...index.tickets.flatMap((t) => [t.file, ...t.attachments])].join('\n')}\n\`\`\``
     : "La galerie n'est pas construite : `npm run gallery` écrit les lots de l'exemple, puis `npm run pages` cette page.";
-  const indexBlock = index ? `\`\`\`json\n${JSON.stringify(index, null, 2)}\n\`\`\`` : '';
+  const indexBlock = index ? `\`\`\`json title="tickets.json"\n${JSON.stringify(index, null, 2)}\n\`\`\`` : '';
   const body = `\`tickets.mjs\` (skill \`ui-specs\`) tire des specs un lot de tickets pour n'importe quel outil de suivi : GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown… Le skill [\`tickets\`](/docs/skills/tickets) l'envoie ensuite avec l'accès disponible (connecteur, CLI ou API de l'outil), en suivant les conventions de la cible ([\`outils.md\`](${REPO}/skills/tickets/references/outils.md)), puis inscrit la référence de chaque ticket créé dans \`feature.json\`. Aucun des deux skills ne contient de code propre à un outil, sauf un script pour les champs que la CLI de GitHub ne règle pas. Les options du lot (\`--by feature\`, \`--record\`…) sont sur la page [Scripts](/docs/reference/scripts), et la prise et la livraison des tickets dans [Travailler par tickets](/docs/equipe/travailler-par-tickets).
 
 Les exigences non fonctionnelles et les décisions techniques du [cahier des charges](/docs/skills/requirements-doc) ne font pas de ticket : ce sont des conditions de « terminé », que l'équipe rappelle dans ses tickets.

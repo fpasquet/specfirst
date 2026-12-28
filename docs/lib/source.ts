@@ -5,6 +5,7 @@ import { applyMdxPreset } from 'fumadocs-mdx/config';
 import { remarkMdxMermaid } from 'fumadocs-core/mdx-plugins';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
+import { codeThemes, codeTransformers } from './code-highlight';
 
 const docs = defineDocs({
   dir: 'content/docs',
@@ -16,12 +17,13 @@ const docs = defineDocs({
     mdxOptions: applyMdxPreset({
       // Blocs ```mermaid rendus en schémas (components/mermaid.tsx)
       remarkPlugins: [remarkMdxMermaid],
-      // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code.
-      // La classe language-… permet de revenir à la ligne dans les blocs de texte (en-têtes des scripts), pas dans le code
+      // Thèmes et couleurs des en-têtes de scripts (```text usage) : lib/code-highlight.ts. La classe language-… permet
+      // de revenir à la ligne dans les blocs de texte et de prose (app/global.css), pas dans le code
       rehypeCodeOptions: {
         fallbackLanguage: 'text',
         addLanguageClass: true,
-        themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
+        themes: codeThemes,
+        transformers: codeTransformers,
       },
     }),
   },

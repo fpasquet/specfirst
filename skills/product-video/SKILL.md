@@ -15,7 +15,7 @@ license: MIT
 compatibility: Node.js 18+, Chrome ou Chromium, et ffmpeg avec libx264 pour le fichier MP4
 metadata:
   author: fpasquet
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Vidéo de présentation d'un produit, à partir de ses specs

@@ -27,10 +27,10 @@ Pour **tout le produit**, suivre un seul fil de bout en bout (l'exemple suivi da
 
 ## 3. Rythme
 
-- Une scène dure 3 à 6 s, 10 au plus avec deux étapes. Deux scènes `screen` de suite : changer de ton, d'écran ou d'appareil.
+- Une scène dure 2,5 à 5 s, 8 au plus avec deux étapes. Deux scènes `screen` de suite : changer de ton, d'écran ou d'appareil.
 - Deux étapes par écran au plus. Au-delà, c'est une démonstration : couper en deux scènes.
 - L'accroche bat à une ligne par 0,8 s, et la dernière porte l'accent. Ne pas descendre sous 0,5 s par ligne : au-delà de trois éclairs par seconde, l'image est dangereuse pour les personnes photosensibles.
-- Garder la fin 4 s ou plus : c'est elle que l'on capture.
+- Garder la fin 3,5 s ou plus : c'est elle que l'on capture.
 
 ## 4. Formats
 

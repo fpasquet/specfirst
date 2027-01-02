@@ -4,6 +4,27 @@
  */
 import { pathToFileURL } from 'node:url';
 
+/** Captures reprises depuis le début du rendu. */
+export const retried = { count: 0 };
+
+/**
+ * Capture d'un onglet. Chrome laisse parfois une capture sans réponse, surtout quand l'onglet n'est pas au premier plan :
+ * passé le délai, ramener l'onglet devant et recommencer, au lieu d'attendre sans fin.
+ */
+export async function screenshot({ send }, sessionId, params = { format: 'png' }, timeout = 8000) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    let timer;
+    const late = new Promise((ok) => (timer = setTimeout(ok, timeout, null)));
+    const shot = send('Page.captureScreenshot', params, sessionId);
+    shot.catch(() => {}); // une réponse tardive en erreur n'intéresse plus personne
+    const result = await Promise.race([shot, late]).finally(() => clearTimeout(timer));
+    if (result) return Buffer.from(result.data, 'base64');
+    retried.count += 1;
+    send('Page.bringToFront', {}, sessionId).catch(() => {});
+  }
+  throw new Error(`Chrome did not capture the page after 3 attempts of ${timeout / 1000} s`);
+}
+
 // Écran que montre un cadre (à l'exécution dans la page)
 const prepare = (step) => {
   const frame = document.querySelector(`[data-flow-frame="${step}"]`);
@@ -84,10 +105,7 @@ async function withFrame(chrome, frame, use) {
     await sleep(900);
     const step = JSON.stringify(frame.step);
     await evaluate(sessionId, `(${prepare})(${step})`);
-    return await use((fn, ...args) => evaluate(sessionId, `(${fn})(${[frame.step, ...args].map((a) => JSON.stringify(a)).join(', ')})`), async () => {
-      const { data } = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
-      return Buffer.from(data, 'base64');
-    });
+    return await use((fn, ...args) => evaluate(sessionId, `(${fn})(${[frame.step, ...args].map((a) => JSON.stringify(a)).join(', ')})`), () => screenshot(chrome, sessionId));
   } finally {
     await send('Target.closeTarget', { targetId });
   }

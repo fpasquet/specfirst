@@ -87,8 +87,8 @@
         node.style.transform = `translateY(${(1 - p) * y}px)`;
       };
       if (kicker) rise(kicker, 0.05);
-      title.spans.forEach((s, i) => rise(s, 0.12 + i * 0.05, size * 0.5));
-      const after = 0.2 + title.spans.length * 0.05;
+      title.spans.forEach((s, i) => rise(s, 0.06 + i * 0.04, size * 0.5));
+      const after = 0.15 + title.spans.length * 0.04;
       if (line) line.style.transform = `scaleX(${at(t, after, 0.7)})`;
       if (text) rise(text, after + 0.15);
     };
@@ -174,7 +174,7 @@
       const s = d ? (portrait ? (d.w > 600 ? (W * 1.15) / d.w : (W * 0.68) / d.w) : d.w > 600 ? (W * 0.62) / d.w : (H * 0.86) / d.h) : 1;
       return (t) => {
         block.animate(t);
-        const p = at(t, 0.35, 1.1);
+        const p = at(t, 0.15, 0.9);
         if (d) {
           const rest = portrait ? { x: W * (d.w > 600 ? 0.62 : 0.55), y: Math.max(bottom + 80 + (d.h * s) / 2, H * 0.8) } : { x: d.w > 600 ? W * 0.86 : W * 0.77, y: H * 0.54 };
           d.place({ x: rest.x, y: rest.y + (1 - p) * H * 0.5, s: s * (1 + t * 0.006), rx: 8, ry: portrait ? -12 : -18, rz: lerp(10, 3, p) + t * 0.15 });
@@ -220,11 +220,11 @@
         card.dataset.text = '';
       });
       const tilt = [-4, 3.5, 3, -3.5, -2.5, 4];
-      const step = Math.min(0.28, (scene.duration - 1.6) / n);
+      const step = Math.min(0.22, (scene.duration - 1.4) / n);
       return (t) => {
         block.animate(t);
         cards.forEach((card, i) => {
-          const p = at(t, 0.55 + i * step, 0.7, back);
+          const p = at(t, 0.35 + i * step, 0.6, back);
           card.style.opacity = clamp(p * 1.6);
           const r = scattered ? tilt[i % tilt.length] : 0;
           card.style.transform = `translateY(${(1 - p) * 90 + (scattered ? Math.sin(t * 0.8 + i * 1.7) * 6 : 0)}px) rotate(${r + (1 - p) * 8}deg) scale(${lerp(0.9, 1, p)})`;
@@ -310,10 +310,10 @@
         });
         let camera = keys[0].camera;
         for (const key of keys.slice(1)) if (t > key.t) camera = mixCamera(camera, key.camera, at(t, key.t, V.times.move + 0.1, inOut));
-        const p = at(t, 0.3, 0.95);
+        const p = at(t, 0.1, 0.8);
         d.place({ ...camera, y: camera.y + (1 - p) * box.h * 0.75, s: camera.s * (1 + t * 0.002), rz: camera.rz + (1 - p) * 9, ry: camera.ry + Math.sin(t * 0.6) * 0.8 });
         if (behind) {
-          const q = at(t, 0.15, 0.9);
+          const q = at(t, 0.05, 0.8);
           const s = portrait ? (W * 1.12) / behind.w : (box.w * 1.02) / behind.w;
           behind.place({ x: box.w * (portrait ? 0.5 : 0.56), y: middle.y + (1 - q) * 120, s: s * (1 + t * 0.004), rx: 4, ry: 14, rz: -5 });
           behind.el.style.opacity = `calc(var(--backdrop) * ${q})`;
@@ -370,10 +370,10 @@
       return (t) => {
         block.animate(t);
         items.forEach(({ d, s, x, y, pill, i }) => {
-          const p = at(t, 0.35 + i * 0.35, 0.9);
+          const p = at(t, 0.15 + i * 0.2, 0.8);
           d.place({ x: x + (1 - p) * (i ? 1 : -1) * W * 0.4, y, s: s * (1 + t * 0.003), rx: 2, ry: (i ? -4 : 4) * (2 - p) });
           d.el.style.opacity = clamp(p * 1.5);
-          const q = at(t, 0.95 + i * 0.35, 0.5, back);
+          const q = at(t, 0.65 + i * 0.2, 0.45, back);
           pill.style.opacity = clamp(q);
           pill.style.transform = `translateY(${(1 - q) * 24}px)`;
         });
@@ -397,7 +397,7 @@
           block.animate(t);
           devices.forEach((d, i) => {
             const k = i - (n - 1) / 2;
-            const p = at(t, 0.4 + i * 0.16, 0.85, back);
+            const p = at(t, 0.2 + i * 0.12, 0.75, back);
             const y = top + (H - top) * 0.54 + Math.abs(k) * Math.abs(k) * 26;
             d.place({ x: area.x + area.w / 2 + k * spread, y: y + (1 - p) * H * 0.7 + Math.sin(t * 0.8 + i) * 7, s, ry: -k * 3, rz: k * (n > 2 ? 6 : 4) * p });
           });
@@ -521,13 +521,12 @@
     window.seek = (t) => {
       const index = Math.max(0, scenes.findLastIndex(({ scene }) => t >= scene.start));
       scenes.forEach(({ scene, el, draw }, i) => {
-        const on = i === index;
-        el.style.visibility = on ? 'visible' : 'hidden';
-        if (!on) return;
+        // Une scène finit de s'effacer pendant que la suivante entre : le fond ne reste jamais vide. L'accroche coupe net.
+        const leave = i === index - 1 && scene.type !== 'hook' ? at(t, scene.start + scene.duration, 0.22, (x) => x) : i === index ? 0 : 1;
+        el.style.visibility = leave < 1 ? 'visible' : 'hidden';
+        if (leave === 1) return;
         const local = t - scene.start;
         draw(local);
-        // L'accroche coupe net ; la dernière scène reste affichée
-        const leave = scene.type === 'hook' || i === scenes.length - 1 ? 0 : at(local, scene.duration - 0.3, 0.28, (x) => x);
         el.style.opacity = 1 - leave;
       });
       const tone = scenes[index].scene.tone;

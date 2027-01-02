@@ -25,8 +25,8 @@ import { cpus } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchChrome } from './chrome.mjs';
-import { FORMATS, HOOK_LINE, INTRO, STEP_TIMES, checkScenario, defaultSize, findFrame, listFrames, loadScenario, readTokens, resolveTheme, stepDuration } from './scenario.mjs';
-import { shoot } from './shots.mjs';
+import { FORMATS, HOOK_LINE, INTRO, OUTRO, STEP_TIMES, checkScenario, defaultSize, findFrame, listFrames, loadScenario, readTokens, resolveTheme, stepDuration } from './scenario.mjs';
+import { retried, screenshot, shoot } from './shots.mjs';
 
 const TEMPLATES = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates');
 const args = process.argv.slice(2);
@@ -98,7 +98,7 @@ const placed = scenes.map((scene) => {
     let at = INTRO;
     // Une durée imposée étire ou resserre les étapes, jamais leurs mouvements
     const own = (s.steps ?? []).map(stepDuration);
-    const spare = own.length ? (s.duration - INTRO - 0.4 - own.reduce((a, b) => a + b, 0)) / own.length : 0;
+    const spare = own.length ? (s.duration - INTRO - OUTRO - own.reduce((a, b) => a + b, 0)) / own.length : 0;
     s.steps = (s.steps ?? []).map((step, i) => {
       const target = step.focus ?? step.tap;
       const key = target ? need(current, s.device, [target]) : null;
@@ -178,8 +178,7 @@ const open = async () => {
     evaluate: (expression) => chrome.evaluate(sessionId, expression),
     image: async (t, type = 'jpeg') => {
       await chrome.evaluate(sessionId, `window.seek(${t})`);
-      const { data: image } = await chrome.send('Page.captureScreenshot', { format: type, ...(type === 'jpeg' ? { quality: 96 } : {}) }, sessionId);
-      return Buffer.from(image, 'base64');
+      return screenshot(chrome, sessionId, { format: type, ...(type === 'jpeg' ? { quality: 96 } : {}) });
     },
   };
 };
@@ -218,7 +217,7 @@ const sheet = await (async () => {
   const loaded = chrome.waitFor('Page.loadEventFired', sessionId, 30000);
   await chrome.send('Page.navigate', { url: pathToFileURL(sheetHtml).href }, sessionId);
   await loaded;
-  return Buffer.from((await chrome.send('Page.captureScreenshot', { format: 'png' }, sessionId)).data, 'base64');
+  return screenshot(chrome, sessionId);
 })();
 rmSync(sheetHtml);
 writeFileSync(join(out, `${name}-planche.png`), sheet);
@@ -270,7 +269,10 @@ await Promise.all(tabs.map(async (tab) => {
     ready.set(index, await tab.image(index / fps));
     await flush();
   }
-}));
+})).catch((e) => {
+  encoder.kill();
+  return stop(`ERROR ${e.message}`);
+});
 await flush();
 encoder.stdin.end();
 const code = await encoded;
@@ -279,4 +281,4 @@ if (code !== 0) {
   console.error(`ffmpeg failed (${code}): ${encoderErrors.trim()}`);
   process.exit(1);
 }
-console.log(`Video: ${show(mp4)} · ${total} s · ${data.width}×${data.height} · ${fps} fps${scenario.audio ? '' : ' · no sound'} · rendered in ${Math.round((Date.now() - began) / 1000)} s`);
+console.log(`Video: ${show(mp4)} · ${total} s · ${data.width}×${data.height} · ${fps} fps${scenario.audio ? '' : ' · no sound'} · rendered in ${Math.round((Date.now() - began) / 1000)} s${retried.count ? ` · ${retried.count} capture(s) retried` : ''}`);

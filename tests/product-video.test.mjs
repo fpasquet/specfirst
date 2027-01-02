@@ -68,7 +68,7 @@ describe('contrôle sans Chrome', { concurrency: true }, () => {
     const { render } = project(t);
     const over = render(short([end, end, end], { maxDuration: 8 }), '--check');
     assert.equal(over.code, 1, over.output);
-    assert.match(over.output, /ERROR 8\.\d s, over the 8 s allowed/);
+    assert.match(over.output, /ERROR 10\.5 s, over the 8 s allowed/);
     const rushed = render(short([{ type: 'title', title: 'Une promesse de plusieurs mots à lire', text: 'Et une phrase entière en dessous, longue à lire elle aussi.', duration: 2 }]), '--check');
     assert.equal(rushed.code, 0, rushed.output);
     assert.match(rushed.output, /WARNING scene 1 \(title\): 2 s, [\d.]+ s needed/);
@@ -147,4 +147,13 @@ describe('dans Chrome', { concurrency: 2 }, () => {
     const info = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-show_entries', 'stream=codec_name,width,height,pix_fmt,nb_read_frames', '-of', 'csv=p=0', join(out, 'test.mp4')], { encoding: 'utf8' }).stdout.trim();
     assert.equal(info, 'h264,1080,1080,yuv420p,48');
   });
+});
+
+test('captures : une capture que Chrome laisse sans réponse est reprise, puis signalée', async () => {
+  const { screenshot } = await import('../skills/product-video/scripts/shots.mjs');
+  let shots = 0;
+  const flaky = (method) => (method !== 'Page.captureScreenshot' ? Promise.resolve({}) : ++shots === 1 ? new Promise(() => {}) : Promise.resolve({ data: 'AA==' }));
+  assert.equal((await screenshot({ send: flaky }, 's', {}, 20)).length, 1);
+  assert.equal(shots, 2);
+  await assert.rejects(screenshot({ send: () => new Promise(() => {}) }, 's', {}, 20), /did not capture the page after 3 attempts/);
 });

@@ -77,7 +77,7 @@ Les étapes qui suivent un `to` visent le nouvel écran.
 
 ## 5. Durées
 
-Sans `duration`, une scène dure le temps de lire son texte (quatre mots par seconde, plus 0,6 s pour le trouver) et de jouer ses étapes : environ 0,8 s par ligne d'accroche, 4 à 5 s pour un titre, 4 à 6 s pour un écran avec une étape, 3 s de plus par étape légendée. Une valeur imposée plus courte donne une alerte.
+Sans `duration`, une scène dure le temps de lire son texte (cinq mots par seconde, plus 0,4 s pour le trouver) et de jouer ses étapes : environ 0,8 s par ligne d'accroche, 3 à 4 s pour un titre, 3 à 4 s pour un écran avec une étape, 2 à 3 s de plus par étape légendée. Les scènes se fondent l'une dans l'autre, sans image vide entre elles. Une valeur imposée plus courte donne une alerte.
 
 ## 6. Thème
 

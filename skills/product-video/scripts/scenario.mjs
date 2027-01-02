@@ -69,30 +69,30 @@ export function findFrame(frames, name, size, strict = false) {
 
 const plain = (text) => String(text ?? '').replace(/\*/g, '');
 const words = (...texts) => texts.flat().map(plain).join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
-/** Temps de lecture à l'écran : le temps de trouver le texte, puis quatre mots par seconde. */
-const reading = (...texts) => (words(...texts) ? 0.6 + words(...texts) * 0.25 : 0);
+/** Temps de lecture à l'écran : le temps de trouver le texte, puis cinq mots par seconde. */
+const reading = (...texts) => (words(...texts) ? 0.4 + words(...texts) * 0.2 : 0);
 const round = (n) => Math.round(n * 10) / 10;
 
-export const STEP_TIMES = { move: 0.7, press: 1.1, swap: 1.3 };
+export const STEP_TIMES = { move: 0.6, press: 0.95, swap: 1.1 };
 /** Durée d'une étape : le mouvement, puis le temps de regarder (et de lire sa légende). */
 export function stepDuration(step) {
-  const base = step.tap ? (step.to ? STEP_TIMES.swap + 1 : STEP_TIMES.press + 0.5) : STEP_TIMES.move + 0.8;
-  return round(step.hold ? (step.tap ? STEP_TIMES.press : STEP_TIMES.move) + step.hold : Math.max(base, STEP_TIMES.move + reading(step.caption)));
+  const base = step.tap ? (step.to ? STEP_TIMES.swap + 0.8 : STEP_TIMES.press + 0.4) : STEP_TIMES.move + 0.8;
+  return round(step.hold ? (step.tap ? STEP_TIMES.press : STEP_TIMES.move) + step.hold : Math.max(base, 0.3 + reading(step.caption)));
 }
 export const HOOK_LINE = 0.8;
-export const INTRO = 1.3; // entrée du texte et de l'appareil, avant la première étape
-export const OUTRO = 0.4; // fondu de sortie d'une scène
+export const INTRO = 1; // entrée du texte et de l'appareil, avant la première étape
+export const OUTRO = 0.2; // respiration avant la scène suivante
 
 /** Durée nécessaire d'une scène, d'après son texte et ses étapes. */
 export function neededDuration(scene) {
   const heading = reading(scene.kicker, scene.title, scene.text);
   switch (scene.type) {
     case 'hook': return round(scene.lines.reduce((sum, l, i) => sum + Math.max(HOOK_LINE, 0.2 + words(l.text) * 0.25) + (i === scene.lines.length - 1 ? 0.3 : 0), 0));
-    case 'screen': return round(Math.max(heading + OUTRO, (scene.steps ?? []).reduce((sum, s) => sum + stepDuration(s), 0) + INTRO + OUTRO, 3));
-    case 'cards': return round(Math.max(3, heading + words(scene.items.flatMap((i) => [i.tag, i.title, i.text])) * 0.17 + OUTRO));
-    case 'duo': return round(Math.max(3.5, heading + reading(scene.left.label, scene.right.label) + OUTRO));
-    case 'gallery': return round(Math.max(3, heading + OUTRO, 0.8 + scene.screens.length * 0.9));
-    default: return round(Math.max(2.8, reading(scene.kicker, scene.title, scene.text, scene.cta, scene.details ?? []) + 0.8));
+    case 'screen': return round(Math.max(heading + OUTRO, (scene.steps ?? []).reduce((sum, s) => sum + stepDuration(s), 0) + INTRO + OUTRO, 2.5));
+    case 'cards': return round(Math.max(2.5, heading + words(scene.items.flatMap((i) => [i.tag, i.title, i.text])) * 0.13 + OUTRO));
+    case 'duo': return round(Math.max(3, heading + reading(scene.left.label, scene.right.label) + OUTRO));
+    case 'gallery': return round(Math.max(2.5, heading + OUTRO, 0.8 + scene.screens.length * 0.8));
+    default: return round(Math.max(scene.type === 'end' ? 3.5 : 2.5, reading(scene.kicker, scene.title, scene.text, scene.cta, scene.details ?? []) + 0.6));
   }
 }
 

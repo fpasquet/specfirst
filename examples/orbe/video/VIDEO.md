@@ -7,8 +7,8 @@ Moins de 80 lignes : les scénarios font foi. Dernière mise à jour : 02/01/202
 
 | Vidéo | Périmètre | Format | Durée (maximum) | Thème | État |
 |---|---|---|---|---|---|
-| `presentation` | produit | 16:9 | 50 s (60 s) | `night`, identité d'Orbe | Scénario, à rendre avec `render.mjs` |
-| `demandes` | fonctionnalité « Demandes » | 9:16 | 27 s (30 s) | `space` | Scénario, à rendre avec `render.mjs` |
+| `presentation` | produit | 16:9 | 37 s (60 s) | `night`, identité d'Orbe | Scénario, à rendre avec `render.mjs` |
+| `demandes` | fonctionnalité « Demandes » | 9:16 | 21 s (30 s) | `space` | Scénario, à rendre avec `render.mjs` |
 
 ## Cadrage
 

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/video.schema.json",
+  "title": "Scénario d'une vidéo (video/<vidéo>/scenario.json)",
+  "description": "Vidéo de présentation tirée des maquettes des specs (product-video). render.mjs refuse une clé inconnue et contrôle les écrans, les cibles et la durée. Les chemins partent du dossier du scénario.",
+  "type": "object",
+  "required": ["title", "format", "maxDuration", "scenes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "description": "Adresse de ce schéma, pour l'éditeur." },
+    "title": { "type": "string", "minLength": 1, "description": "Nom de la vidéo ; n'apparaît pas à l'image." },
+    "scope": { "type": "string", "description": "product, ou l'identifiant de la fonctionnalité présentée." },
+    "format": { "enum": ["16:9", "9:16", "1:1", "4:5"], "description": "Format de l'image." },
+    "maxDuration": { "type": "number", "description": "Durée maximale en secondes : au-delà, le contrôle échoue." },
+    "fps": { "enum": [24, 25, 30, 50, 60], "default": 30, "description": "Images par seconde." },
+    "progress": { "type": "boolean", "default": false, "description": "Barre de progression en bas de l'image." },
+    "logo": { "type": "string", "description": "Logo de la scène de fin ; sinon un monogramme." },
+    "audio": {
+      "type": "object",
+      "description": "Musique fournie par la personne.",
+      "required": ["file"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "description": "Fichier audio." },
+        "volume": { "type": "number", "default": 0.6, "description": "Volume, de 0 à 1." }
+      }
+    },
+    "theme": {
+      "type": "object",
+      "description": "Thème, à partir des tokens des specs (ui/tokens.css).",
+      "additionalProperties": false,
+      "properties": {
+        "preset": { "enum": ["night", "light", "bold", "space"], "default": "night", "description": "Base du thème." },
+        "decor": { "enum": ["halo", "stars", "grid", "shapes", "none"], "description": "Décor de fond ; chaque base a le sien." },
+        "colors": {
+          "type": "object",
+          "description": "Couleurs du ton principal : background, glow, ink, muted, accent.",
+          "propertyNames": { "pattern": "^(background|glow|ink|muted|accent)$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "highlight": { "type": "string", "description": "Couleur du cadre et du doigt sur les écrans." },
+        "display": { "type": "string", "description": "Police des titres." },
+        "sans": { "type": "string", "description": "Police du texte." },
+        "fonts": { "type": "string", "description": "Feuille de style qui charge ces polices." }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "description": "Scènes, dans l'ordre.",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scene" }
+    }
+  },
+  "$defs": {
+    "device": { "enum": ["mobile", "tablet", "desktop"] },
+    "side": {
+      "type": "object",
+      "required": ["screen"],
+      "additionalProperties": false,
+      "properties": { "screen": { "type": "string" }, "device": { "$ref": "#/$defs/device" }, "label": { "type": "string" } }
+    },
+    "scene": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["hook", "title", "cards", "screen", "duo", "gallery", "end"], "description": "Type de scène." },
+        "duration": { "type": "number", "description": "Durée en secondes ; sinon calculée d'après le texte et les étapes." },
+        "tone": { "enum": ["dark", "light"], "description": "Ton de la scène ; sinon celui du thème." },
+        "kicker": { "type": "string", "description": "Surtitre." },
+        "title": { "type": "string", "minLength": 1, "description": "Titre ; *mot* en couleur d'accent." },
+        "text": { "type": "string", "description": "Texte d'appui." },
+        "screen": { "type": "string", "description": "État des specs : e2, ou demandes/e2." },
+        "device": { "$ref": "#/$defs/device" },
+        "backdrop": { "type": "boolean", "description": "Écran large estompé derrière un téléphone." },
+        "image": { "type": "string", "description": "Illustration." },
+        "steps": {
+          "type": "array",
+          "description": "Étapes sur l'écran : une cible (focus ou tap), ou un retour à la vue d'ensemble (reset).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "focus": { "type": "string" },
+              "tap": { "type": "string" },
+              "to": { "type": "string" },
+              "reset": { "type": "boolean" },
+              "caption": { "type": "string" },
+              "hold": { "type": "number" }
+            }
+          }
+        },
+        "lines": {
+          "type": "array",
+          "description": "Lignes de l'accroche.",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": { "text": { "type": "string" }, "screen": { "type": "string" }, "device": { "$ref": "#/$defs/device" } }
+          }
+        },
+        "layout": { "enum": ["grid", "scattered"], "default": "grid", "description": "Disposition des cartes." },
+        "items": {
+          "type": "array",
+          "description": "Cartes.",
+          "items": {
+            "type": "object",
+            "required": ["title"],
+            "additionalProperties": false,
+            "properties": { "title": { "type": "string" }, "text": { "type": "string" }, "tag": { "type": "string" } }
+          }
+        },
+        "left": { "$ref": "#/$defs/side" },
+        "right": { "$ref": "#/$defs/side" },
+        "screens": { "type": "array", "description": "Écrans de la galerie.", "items": { "type": "string" } },
+        "cta": { "type": "string", "description": "Appel à l'action." },
+        "details": { "type": "array", "description": "Lignes sous l'appel à l'action : date, adresse.", "items": { "type": "string" } }
+      }
+    }
+  }
+}

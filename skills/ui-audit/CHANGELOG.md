@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.7.3 · 02/01/2027
+
+- `chrome.mjs` devient un script partagé (`shared/`). Un texte accentué coupé entre deux messages de Chrome n'est plus altéré, et un arrêt de Chrome en cours de route donne une erreur au lieu d'une fin sans message.
+
 ## 0.7.2 · 27/12/2026
 
 - La recette de conformité attend que la maquette s'affiche seule (`?step=`) avant de la capturer. Si le script de sa page a échoué, `conform.mjs` le signale comme une erreur, avec l'adresse à ouvrir, au lieu de comparer tout le parcours à l'écran livré.

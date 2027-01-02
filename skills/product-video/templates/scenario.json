@@ -1,0 +1,14 @@
+{
+  "$schema": "https://github.com/fpasquet/specfirst/blob/main/schemas/video.schema.json",
+  "title": "Produit · présentation",
+  "scope": "product",
+  "format": "16:9",
+  "maxDuration": 45,
+  "theme": { "preset": "night" },
+  "scenes": [
+    { "type": "title", "kicker": "Domaine", "title": "La promesse,\n*en quelques mots*.", "text": "Ce que le produit remplace ou simplifie.", "screen": "e1" },
+    { "type": "cards", "layout": "scattered", "kicker": "Le constat", "title": "Ce qui *coince* aujourd'hui.", "items": [{ "tag": "Oubli", "title": "Premier problème du brief" }, { "tag": "Retard", "title": "Deuxième problème" }] },
+    { "type": "screen", "kicker": "01", "title": "Ce que l'on fait *ici*.", "screen": "e1", "steps": [{ "focus": "Texte visible de l'écran", "caption": "Ce que la personne y gagne." }] },
+    { "type": "end", "title": "Produit", "text": "La promesse, en une phrase.", "cta": "Découvrir le produit" }
+  ]
+}

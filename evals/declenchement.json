@@ -1,6 +1,6 @@
 {
   "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de specfirst). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
-  "skills": ["ui-directions", "ui-specs", "requirements-doc", "tickets", "design-system", "ui-audit", "governance"],
+  "skills": ["ui-directions", "ui-specs", "requirements-doc", "tickets", "design-system", "ui-audit", "governance", "product-video"],
   "cases": [
     { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },
     { "prompt": "On n'a pas encore de charte : quelles couleurs et quelle typo pour l'appli de réservation ?", "expected": "ui-directions" },
@@ -78,6 +78,14 @@
     { "prompt": "Je veux qu'un agent relise les specs et qu'un autre fasse la recette avant chaque PR, et qu'un bug soit d'abord reproduit : mets ça en place.", "expected": "governance", "note": "workflows et rôles" },
     { "prompt": "J'ai fini le #58 : vérifie qu'il est terminé selon nos règles et ouvre la PR.", "expected": "tickets", "note": "proche de governance : finir un ticket revient à tickets, qui lit la définition de terminé" },
     { "prompt": "Écris l'ADR du passage de Redis à une file dans PostgreSQL.", "expected": "requirements-doc", "note": "proche de governance : les décisions d'architecture sont tenues par requirements-doc" },
+
+    { "prompt": "Fais une vidéo de présentation marketing du produit à partir des specs, une minute maximum.", "expected": "product-video" },
+    { "prompt": "Je voudrais un teaser vertical de la fonctionnalité Demandes pour LinkedIn.", "expected": "product-video" },
+    { "prompt": "Raccourcis la vidéo du produit à 30 secondes et passe-la en thème clair.", "expected": "product-video", "note": "évolution d'une vidéo existante" },
+    { "prompt": "Il nous faut une animation de 20 secondes qui montre l'appli, à passer en boucle sur le stand du salon.", "expected": "product-video" },
+    { "prompt": "Les maquettes d'E1 ont changé, refais la vidéo de démo.", "expected": "product-video", "note": "proche de ui-specs : les maquettes sont faites, c'est la vidéo qui change" },
+    { "prompt": "Prépare une démo cliquable des écrans pour la réunion client de jeudi.", "expected": "ui-specs", "note": "proche de product-video : démo cliquable, pas une vidéo" },
+    { "prompt": "Coupe les dix premières secondes de cette vidéo et ajoute des sous-titres.", "expected": null, "note": "montage d'une vidéo existante : hors de product-video" },
 
     { "prompt": "Implémente l'écran de connexion en React avec notre API.", "expected": null, "note": "code de production" },
     { "prompt": "Crée un logo pour notre startup.", "expected": null },

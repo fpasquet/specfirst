@@ -1,0 +1,74 @@
+{
+  "$schema": "https://github.com/fpasquet/specfirst/blob/main/schemas/video.schema.json",
+  "title": "Orbe · présentation du produit",
+  "scope": "product",
+  "format": "16:9",
+  "maxDuration": 60,
+  "progress": true,
+  "theme": { "preset": "night", "decor": "halo" },
+  "scenes": [
+    {
+      "type": "title",
+      "kicker": "Support client",
+      "title": "Une demande.\nUn statut.\n*Une personne.*",
+      "text": "Orbe remplace la boîte mail partagée de l'équipe support.",
+      "screen": "e1"
+    },
+    {
+      "type": "cards",
+      "layout": "scattered",
+      "kicker": "Le constat",
+      "title": "Dans une boîte mail partagée, *tout se mélange*.",
+      "items": [
+        { "tag": "Oubli", "title": "Des demandes se perdent" },
+        { "tag": "Doublon", "title": "Deux réponses au même client" },
+        { "tag": "Retard", "title": "Personne ne sait combien attendent" }
+      ]
+    },
+    {
+      "type": "screen",
+      "kicker": "1 · La file",
+      "title": "Toute l'équipe voit *la même file*.",
+      "screen": "e1",
+      "steps": [
+        { "focus": "css:.grid.grid-cols-4", "caption": "Le volume par statut et le délai de première réponse, en tête." },
+        { "tap": "Remboursement non reçu après retour", "to": "e2", "caption": "La priorité haute passe d'abord : un clic ouvre la demande." }
+      ]
+    },
+    {
+      "type": "screen",
+      "tone": "light",
+      "kicker": "2 · Le détail",
+      "title": "L'échange, *et tout son contexte*.",
+      "screen": "e2",
+      "steps": [
+        { "focus": "Retour bien réceptionné", "caption": "Une note interne reste dans l'équipe : le client ne la voit pas." },
+        { "focus": "css:div:has(> ol)", "caption": "Qui a fait quoi, et quand : chaque changement est tracé." }
+      ]
+    },
+    {
+      "type": "duo",
+      "tone": "light",
+      "title": "Au bureau *comme en déplacement*.",
+      "left": { "screen": "e1", "device": "desktop", "label": "Sur le poste" },
+      "right": { "screen": "e1", "device": "mobile", "label": "Sur le téléphone" }
+    },
+    {
+      "type": "cards",
+      "kicker": "Ce que l'équipe y gagne",
+      "title": "Une demande, *une seule histoire*.",
+      "items": [
+        { "title": "Un seul statut", "text": "De « à traiter » à « résolue »." },
+        { "title": "Réponse ou note", "text": "La note reste dans l'équipe." },
+        { "title": "Tout est tracé", "text": "Qui, quoi, quand." },
+        { "title": "Hébergé dans l'UE", "text": "Et la même adresse de support." }
+      ]
+    },
+    {
+      "type": "end",
+      "title": "Orbe",
+      "text": "Les demandes clients, suivies du premier message à la résolution.",
+      "cta": "Découvrir Orbe"
+    }
+  ]
+}

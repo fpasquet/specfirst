@@ -1,6 +1,7 @@
+// Copie de shared/scripts/chrome.mjs : ne pas modifier ici, modifier la source puis lancer npm run sync.
 /**
  * Chrome sans interface, piloté par le protocole DevTools sur un tube (--remote-debugging-pipe) : messages JSON
- * séparés par un octet nul, sans WebSocket ni dépendance. Commun à audit.mjs et conform.mjs.
+ * séparés par un octet nul, sans WebSocket ni dépendance. Commun aux skills qui ouvrent une interface.
  *
  * launchChrome(withoutChrome) démarre Chrome (CHROME_PATH si le chemin n'est pas standard, CHROME_ARGS pour des options
  * en plus, « --no-sandbox » dans un conteneur) et rend { send, waitFor, evaluate, sleep, quit }. Sans Chrome, le
@@ -26,7 +27,7 @@ export async function launchChrome(withoutChrome) {
     process.exit(1);
   }
 
-  const profile = mkdtempSync(join(tmpdir(), 'ui-audit-'));
+  const profile = mkdtempSync(join(tmpdir(), 'specfirst-chrome-'));
   const proc = spawn(
     chrome,
     ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`, '--remote-debugging-pipe', ...(process.env.CHROME_ARGS ?? '').split(/\s+/).filter(Boolean), 'about:blank'],
@@ -40,9 +41,19 @@ export async function launchChrome(withoutChrome) {
   let nextId = 1;
   const pending = new Map();
   const listeners = new Set();
+  // Chrome arrêté en cours de route : sans ce rejet, les appels en attente ne répondraient jamais
+  let quitting = false;
+  exited.then(() => {
+    if (quitting) return;
+    for (const { ko } of pending.values()) ko(new Error('Chrome stopped unexpectedly'));
+    pending.clear();
+  });
+  proc.stdio[3].on('error', () => {});
   let buffer = '';
+  // Décodage continu : un caractère accentué peut être coupé entre deux morceaux
+  fromChrome.setEncoding('utf8');
   fromChrome.on('data', (chunk) => {
-    buffer += chunk.toString('utf8');
+    buffer += chunk;
     let end;
     while ((end = buffer.indexOf('\0')) >= 0) {
       const message = JSON.parse(buffer.slice(0, end));
@@ -78,6 +89,7 @@ export async function launchChrome(withoutChrome) {
   };
   // Chrome écrit encore dans son profil juste après l'arrêt : attendre sa sortie avant de supprimer le profil
   const quit = async () => {
+    quitting = true;
     proc.kill();
     await Promise.race([exited, sleep(5000)]);
     try {

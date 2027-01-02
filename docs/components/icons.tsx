@@ -17,6 +17,12 @@ const icons = {
       <path d="M3 9h18M9 9v11" />
     </>
   ),
+  video: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m10 9 5 3-5 3z" />
+    </>
+  ),
   document: (
     <>
       <path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z" />

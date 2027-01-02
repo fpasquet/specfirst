@@ -1,0 +1,60 @@
+/* Lecteur d'une vidéo : tout est en pixels de la vidéo finale ; player.js anime, cette feuille pose l'état au repos. */
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+#video { position: absolute; top: 0; left: 0; overflow: hidden; transform-origin: 0 0; font-family: var(--sans); font-weight: 400; -webkit-font-smoothing: antialiased; }
+.layer, .scene { position: absolute; inset: 0; overflow: hidden; }
+.tone-dark { --bg: var(--dark-background); --glow: var(--dark-glow); --ink: var(--dark-ink); --muted: var(--dark-muted); --accent: var(--dark-accent); --on-accent: var(--dark-onAccent); --card: #ffffff; --card-ink: #14181f; --card-muted: #545d6a; --card-accent: var(--brand); --backdrop: 0.3; --dim: 0.34; }
+.tone-light { --bg: var(--light-background); --glow: var(--light-glow); --ink: var(--light-ink); --muted: var(--light-muted); --accent: var(--light-accent); --on-accent: var(--light-onAccent); --card: #ffffff; --card-ink: var(--light-ink); --card-muted: var(--light-muted); --card-accent: var(--light-accent); --backdrop: 0.35; --dim: 0.2; }
+.layer { background: var(--bg); }
+.scene { color: var(--ink); visibility: hidden; }
+
+/* Décors */
+.blob { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); opacity: 0.55; }
+.tone-light .blob { opacity: 0.5; }
+.star { position: absolute; border-radius: 50%; background: var(--ink); }
+.planet { position: absolute; border-radius: 50%; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--glow) 60%, white), color-mix(in srgb, var(--glow) 70%, var(--bg)) 30%, color-mix(in srgb, var(--glow) 22%, var(--bg)) 62%); box-shadow: 0 0 120px color-mix(in srgb, var(--glow) 45%, transparent); }
+.grid { position: absolute; inset: -120px; background-image: linear-gradient(var(--ink) 2px, transparent 2px), linear-gradient(90deg, var(--ink) 2px, transparent 2px); background-size: 120px 120px; opacity: 0.06; mask-image: radial-gradient(circle at 60% 40%, black, transparent 75%); }
+.shape { position: absolute; border: 3px solid var(--ink); opacity: 0.14; }
+
+/* Textes */
+.text { position: absolute; }
+.kicker { font-family: var(--sans); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.heading { font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+.heading .accent { color: var(--accent); }
+.word { display: inline-block; white-space: pre; }
+.body { color: var(--muted); line-height: 1.42; text-wrap: pretty; }
+.bar { height: 6px; border-radius: 3px; background: var(--accent); transform-origin: 0 50%; }
+
+/* Appareils */
+.stage { position: absolute; }
+.device { position: absolute; top: 0; left: 0; transform-origin: 50% 50%; }
+.device .chassis { position: absolute; background: #0c0e13; box-shadow: 0 30px 70px rgb(0 0 0 / 0.38), 0 0 0 1px rgb(255 255 255 / 0.1); }
+.tone-light .device .chassis { box-shadow: 0 30px 60px rgb(15 23 42 / 0.22), 0 0 0 1px rgb(15 23 42 / 0.1); }
+.device .chrome { position: absolute; display: flex; align-items: center; gap: 8px; padding-left: 16px; }
+.device .chrome i { width: 11px; height: 11px; border-radius: 50%; background: rgb(255 255 255 / 0.28); }
+.device .glass { position: absolute; inset: 0; overflow: hidden; background: #fff; }
+.device .view { position: absolute; top: 0; left: 0; }
+.device .view img { display: block; width: 100%; height: 100%; }
+.ring { position: absolute; border: 3px solid var(--highlight); box-shadow: 0 0 0 4px color-mix(in srgb, var(--highlight) 28%, transparent), 0 0 0 4000px rgb(10 14 24 / var(--dim)); opacity: 0; }
+.tap { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: color-mix(in srgb, var(--highlight) 55%, transparent); border: 3px solid #fff; box-shadow: 0 4px 14px rgb(0 0 0 / 0.35); opacity: 0; }
+.ripple { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid var(--highlight); opacity: 0; }
+
+/* Cartes, étiquettes, fin */
+.card { position: absolute; background: var(--card); color: var(--card-ink); box-shadow: 0 24px 50px rgb(0 0 0 / 0.22); }
+.tone-light .card { box-shadow: 0 16px 36px rgb(15 23 42 / 0.12); }
+.card .tag { font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--card-accent); }
+.card b { display: block; font-family: var(--display); font-weight: 700; line-height: 1.2; }
+.card p { color: var(--card-muted); line-height: 1.4; }
+.pill { position: absolute; white-space: nowrap; font-weight: 600; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.mark { display: grid; place-items: center; background: var(--brand); color: var(--on-brand); font-family: var(--display); font-weight: 700; }
+.picture { position: absolute; object-fit: contain; }
+.scene [style*="center"] .body { text-wrap: balance; }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.shade { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--bg) 55%, transparent), color-mix(in srgb, var(--bg) 84%, transparent) 45%, color-mix(in srgb, var(--bg) 94%, transparent)); }
+#progress { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: var(--accent); transform-origin: 0 50%; }
+
+/* Lecture dans un navigateur : barre de temps, absente des images capturées */
+#controls { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px; background: rgb(20 24 31 / 0.85); color: #fff; font: 14px ui-sans-serif, system-ui, sans-serif; }
+#controls button { min-width: 64px; padding: 6px 10px; border: 0; border-radius: 999px; background: #fff; color: #14181f; font: inherit; cursor: pointer; }
+#controls input { width: 260px; }
+.capture #controls { display: none; }

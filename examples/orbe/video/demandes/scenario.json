@@ -1,0 +1,53 @@
+{
+  "$schema": "https://github.com/fpasquet/specfirst/blob/main/schemas/video.schema.json",
+  "title": "Orbe · les demandes",
+  "scope": "demandes",
+  "format": "9:16",
+  "maxDuration": 30,
+  "theme": { "preset": "space" },
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        { "text": "Un message.", "screen": "e2" },
+        { "text": "Un statut.", "screen": "e1" },
+        { "text": "Un suivi.", "screen": "e2" },
+        { "text": "Et plus rien\n*ne se perd.*", "screen": "e1" }
+      ]
+    },
+    {
+      "type": "title",
+      "kicker": "Orbe · Demandes",
+      "title": "La file\n*du support*",
+      "text": "Toutes les demandes clients au même endroit.",
+      "screen": "e1"
+    },
+    {
+      "type": "screen",
+      "kicker": "01",
+      "title": "La plus urgente *d'abord*.",
+      "screen": "e1",
+      "steps": [{ "tap": "Remboursement non reçu après retour", "to": "e2" }]
+    },
+    {
+      "type": "screen",
+      "kicker": "02",
+      "title": "Répondre, ou noter *pour l'équipe*.",
+      "screen": "e2",
+      "steps": [{ "focus": "Note interne", "caption": "Le client ne voit jamais une note interne." }]
+    },
+    {
+      "type": "screen",
+      "kicker": "03",
+      "title": "Résolue. *À la suivante.*",
+      "screen": "e2",
+      "steps": [{ "tap": "Résoudre", "to": "e1" }]
+    },
+    {
+      "type": "end",
+      "title": "Orbe",
+      "text": "Chaque demande a un statut, et quelqu'un qui la suit.",
+      "cta": "Découvrir Orbe"
+    }
+  ]
+}

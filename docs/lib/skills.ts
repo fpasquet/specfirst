@@ -1,6 +1,6 @@
 import type { IconName } from '@/components/icons';
 
-// Les sept skills, rangés par temps du projet : l'accueil les présente, et chaque page de skill en reprend l'en-tête
+// Les huit skills, rangés par temps du projet : l'accueil les présente, et chaque page de skill en reprend l'en-tête
 // (titre, temps, texte court). La description longue, qui sert au déclenchement, reste dans le SKILL.md.
 
 // Couleur de chacun des trois temps du projet
@@ -48,6 +48,13 @@ export const phases: { tone: keyof typeof tones; step: string; title: string; te
         title: 'Maquetter et spécifier',
         text: "Écrans annotés pour un site, une application mobile ou desktop, règles et scénarios « Étant donné / Quand / Alors », parcours cliquables, points ouverts. Un site dont l'accueil résume les changements à venir.",
         outputs: ['écrans E1, E2…', 'règles RF', 'parcours cliquable'],
+      },
+      {
+        name: 'product-video',
+        icon: 'video',
+        title: 'Présenter en vidéo',
+        text: "Une courte vidéo de tout le produit ou d'une fonctionnalité, avec les vrais écrans des maquettes. Durée maximale, format et thème au choix, et une planche à valider avant le rendu.",
+        outputs: ['scenario.json', 'planche', 'MP4'],
       },
     ],
   },

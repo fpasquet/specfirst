@@ -193,7 +193,7 @@ export default function HomePage() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
           <div className="home-rise flex flex-col gap-6">
             <p className="w-fit rounded-full border bg-fd-card/70 px-3 py-1 text-sm font-medium text-fd-muted-foreground backdrop-blur">
-              <span className="text-fd-primary">7 skills d'agents</span> · spécification Agent Skills
+              <span className="text-fd-primary">8 skills d'agents</span> · spécification Agent Skills
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-balance md:text-6xl">
               Les specs au cœur du projet,{' '}

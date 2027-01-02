@@ -1,6 +1,6 @@
 # specfirst
 
-> Skills d'agents qui produisent les documents d'un projet **à partir de ses specs** : directions d'identité, specs UI maquettées et cliquables, cahier des charges et tickets, puis le design system de l'application, l'audit une fois l'interface en ligne, et la gouvernance des agents qui développent. Les specs restent la source : chaque document en est tiré, et suit leurs changements pendant les développements.
+> Skills d'agents qui produisent les documents d'un projet **à partir de ses specs** : directions d'identité, specs UI maquettées et cliquables, cahier des charges et tickets, vidéo de présentation, puis le design system de l'application, l'audit une fois l'interface en ligne, et la gouvernance des agents qui développent. Les specs restent la source : chaque document en est tiré, et suit leurs changements pendant les développements.
 
 Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci.
 
@@ -14,6 +14,7 @@ Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Brief du projet, puis trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 2.1.6 |
 | [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : brief du projet, écrans annotés, parcours cliquables pour les tests utilisateurs et les démos, règles, points ouverts, publiées comme un site dont l'accueil résume les changements à venir | 7.9.1 |
+| [`product-video`](skills/product-video/README.md) | Vidéo de présentation du produit ou d'une fonctionnalité, tirée des maquettes des specs : questions de cadrage (périmètre, durée maximale, thème, format), scénario, planche à valider, puis MP4 en 16:9, 9:16, 1:1 ou 4:5 | 0.1.0 |
 | [`requirements-doc`](skills/requirements-doc/README.md) | Cahier des charges technique de l'équipe de développement, à partir des specs, qui restent la référence fonctionnelle : exigences non fonctionnelles, architecture et stack validées, infrastructure, risques, registre des décisions d'architecture (ADR) cité par le code, export vers l'application | 9.2.0 |
 | [`tickets`](skills/tickets/README.md) | Tickets dans n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), selon ses conventions : créer, envoyer ceux que donnent les specs, prendre, finir, traiter les remarques d'une revue, faire la rétro d'une PR, trier | 3.7.0 |
 | [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 2.0.4 |
@@ -36,6 +37,9 @@ npx skills add fpasquet/specfirst --skill ui-directions ui-specs -g
 
 # Le cahier des charges de l'équipe de développement, tiré des specs
 npx skills add fpasquet/specfirst --skill requirements-doc
+
+# Une vidéo de présentation du produit, tirée des maquettes (Chrome et ffmpeg)
+npx skills add fpasquet/specfirst --skill product-video
 
 # Les tickets, dans l'outil de suivi de l'équipe (GitHub, GitLab, Jira, Linear, Trello…)
 npx skills add fpasquet/specfirst --skill tickets
@@ -70,7 +74,7 @@ cd docs && npm ci && npm run dev   # documentation en local (npm run build : sit
 npm run lint:commits      # messages des commits de la branche
 ```
 
-[`schemas/`](schemas/) décrit le format des projets (`site.json`, `feature.json`, `.published.json`, `tickets.json`…) et [`examples/orbe/`](examples/orbe/) en montre un : propositions, specs et audit, dont la documentation tire aussi les lots de tickets ; [`examples/orbe-mobile/`](examples/orbe-mobile/), la même application en version mobile. [`evals/declenchement.json`](evals/declenchement.json) associe des demandes au skill attendu, pour vérifier les descriptions à la main.
+[`schemas/`](schemas/) décrit le format des projets (`site.json`, `feature.json`, `.published.json`, `tickets.json`…) et [`examples/orbe/`](examples/orbe/) en montre un : propositions, specs, audit et scénarios de vidéo, dont la documentation tire aussi les lots de tickets ; [`examples/orbe-mobile/`](examples/orbe-mobile/), la même application en version mobile. [`evals/declenchement.json`](evals/declenchement.json) associe des demandes au skill attendu, pour vérifier les descriptions à la main.
 
 L'outillage demande Node 22.12 ou plus ; les scripts des skills, Node 18 ou plus.
 

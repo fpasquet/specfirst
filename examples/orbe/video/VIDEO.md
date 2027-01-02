@@ -13,6 +13,7 @@ Moins de 80 lignes : les scénarios font foi. Dernière mise à jour : 02/01/202
 ## Cadrage
 
 - **Public et message** : responsables de support ; chaque demande a un statut et une personne qui la suit
+- **Diffusion** : `presentation` sur grand écran (site, réunion), donc 16:9 ; `demandes` surtout sur mobile, donc 9:16
 - **Appel à l'action** : « Découvrir Orbe », sans adresse (produit d'exemple)
 - **Fichiers fournis** : aucun ; monogramme à la place du logo, vidéos muettes
 

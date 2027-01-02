@@ -12,6 +12,7 @@ Moins de 80 lignes : les scénarios font foi. Dernière mise à jour : <JJ/MM/AA
 ## Cadrage
 
 - **Public et message** : <qui regarde, et la seule chose à retenir>
+- **Diffusion** : <publiée ou interne ; surtout sur mobile, dans un fil, sur grand écran ou les deux ; format qui en découle>
 - **Appel à l'action** : <texte, adresse>
 - **Fichiers fournis** : <logo, images, musique, et leurs droits>
 

@@ -34,6 +34,18 @@ Pour **tout le produit**, suivre un seul fil de bout en bout (l'exemple suivi da
 
 ## 4. Formats
 
+Le lieu où la vidéo sera vue décide du format, des écrans et de la trame :
+
+| Vue surtout | Format | Écrans | Trame |
+|---|---|---|---|
+| sur mobile, en plein écran (stories, Reels, Shorts, TikTok) | `9:16` | maquettes mobiles | `hook` d'abord, 15 à 30 s |
+| sur mobile, dans un fil (LinkedIn, Instagram) | `4:5`, ou `1:1` | maquettes mobiles | `hook` d'abord, 30 s au plus |
+| sur grand écran (site, YouTube, réunion, salon) | `16:9` | maquettes larges | `title` d'abord, 30 à 60 s |
+| les deux | un scénario `9:16` et un `16:9` | chacun les siens | la version mobile plus courte |
+
+- **Sans maquette mobile** (application de bureau) : en portrait, viser des zones étroites de l'écran large avec `focus`, ou préférer `1:1`.
+- **Publiée** : vérifier les écrans pas encore livrés, les données visibles, les droits des images et de la musique, et finir sur une adresse ou une action. En interne, la fin peut rester le nom du produit.
+
 - **9:16** : maquettes mobiles. Un écran large y est illisible hors d'un zoom serré. Les applications posent leurs boutons sur le bas et la droite : rien d'important sous les trois quarts de la hauteur.
 - **16:9** : texte à gauche, écran à droite. Maquettes larges ; le téléphone pour un usage vraiment mobile.
 - **1:1 et 4:5** : pour un fil d'actualité, lus en petit et sans le son. Titres de 6 mots.

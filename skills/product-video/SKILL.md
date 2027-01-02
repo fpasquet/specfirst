@@ -4,7 +4,8 @@ description: >-
   Crée une vidéo de présentation d'un produit à partir de ses specs maquettées (projet du skill
   ui-specs) : vidéo marketing, teaser ou démo animée de tout le produit ou d'une seule fonctionnalité,
   en MP4, au format large, vertical ou carré. Pose d'abord les questions utiles : périmètre, public et
-  message, thème, durée maximale, format, appel à l'action. Écrit un scénario (accroche, écrans en
+  message, thème, durée maximale, lieu de diffusion (mobile ou grand
+  écran, donc portrait ou paysage), appel à l'action. Écrit un scénario (accroche, écrans en
   situation avec zooms, surbrillances et clics, bénéfices, carton de fin), le fait valider sur une
   planche d'images, puis rend la vidéo avec les écrans des specs, leurs couleurs et leurs polices.
   Utiliser dès que la personne parle de vidéo de présentation, vidéo marketing ou promotionnelle,
@@ -15,7 +16,7 @@ license: MIT
 compatibility: Node.js 18+, Chrome ou Chromium, et ffmpeg avec libx264 pour le fichier MP4
 metadata:
   author: fpasquet
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
 # Vidéo de présentation d'un produit, à partir de ses specs
@@ -85,10 +86,12 @@ Certains scripts sont partagés avec d'autres skills de specfirst et portent en 
    | **Périmètre** | tout le produit, ou une fonctionnalité (citer celles de `screens.mjs`) | tout le produit ; la fonctionnalité s'il n'y en a qu'une ou si elle est nommée |
    | **Public et message** | qui regarde, et la seule chose à retenir | l'objectif principal du brief |
    | **Durée maximale** | 20, 30, 45 ou 60 s | 45 s pour le produit, 30 s pour une fonctionnalité |
-   | **Format** | 16:9 (site, réunion, salon), 9:16 (stories, mobile), 1:1 ou 4:5 (fil LinkedIn) | 16:9 |
+   | **Diffusion** | sera-t-elle publiée, et où ? Regardée surtout **sur mobile** (stories, Reels, Shorts, TikTok), dans un **fil d'actualité** (LinkedIn, Instagram), **sur grand écran** (site, YouTube, réunion, salon), ou **les deux** | grand écran ; mobile si la demande cite un réseau social |
    | **Thème** | identité du produit en sombre, en clair ou en couleur vive ; ou un univers libre (espace, fêtes, rétro, sobre…) | identité du produit, sombre |
    | **Fin** | appel à l'action, adresse, date, contact | le nom du produit et sa promesse |
    | **Fichiers** | logo, illustrations, musique | aucun : monogramme, décor dessiné, sans son |
+
+   **Le format se déduit de la diffusion** (`references/montage.md` §4) : portrait 9:16 sur mobile, 4:5 dans un fil, paysage 16:9 sur grand écran. L'annoncer avec sa raison, sans poser une seconde question. Pour « les deux », écrire un scénario par orientation : les écrans montrés, leurs cibles et la trame changent, pas seulement le cadre. Un format exigé par la personne l'emporte.
 
    Si la personne préfère ne pas répondre, prendre les valeurs par défaut, les écrire dans `VIDEO.md` comme hypothèses et avancer : la planche les montrera.
 

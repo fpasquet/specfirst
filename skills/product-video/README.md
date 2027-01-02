@@ -4,7 +4,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui **crée une courte vid�
 
 ## Ce que fait ce skill
 
-1. **Pose les questions utiles**, en une fois : périmètre (produit ou fonctionnalité), public et message, durée maximale, format, thème, appel à l'action, logo et musique. Chaque question a une réponse recommandée.
+1. **Pose les questions utiles**, en une fois : périmètre (produit ou fonctionnalité), public et message, durée maximale, lieu de diffusion (surtout sur mobile, dans un fil ou sur grand écran, ce qui décide du portrait ou du paysage), thème, appel à l'action, logo et musique. Chaque question a une réponse recommandée.
 2. **Écrit un scénario** à partir du brief et des règles des specs : accroche, constat, écrans en situation avec zooms, surbrillances et clics, bénéfices, carton de fin. Rien n'est affirmé qui ne soit dans les specs.
 3. **Contrôle le scénario** : durée totale sous la limite, temps de lecture de chaque texte, écrans et zones visés qui existent, contrastes.
 4. **Montre une planche** d'images clés à valider avant le rendu.

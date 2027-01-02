@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.2.0 · 02/01/2027
+
+- Le cadrage demande où la vidéo sera publiée et regardée (surtout sur mobile, dans un fil, sur grand écran ou les deux) ; le format, les écrans et la trame en découlent.
+
 ## 0.1.1 · 02/01/2027
 
 - Une capture que Chrome laisse sans réponse est reprise, au lieu de figer le rendu.
